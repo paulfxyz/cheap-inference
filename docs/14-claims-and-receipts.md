@@ -14,6 +14,7 @@
 | 8 | Your guide probably contains filler. | `python tools/prompt_lint.py AGENTS.md` flags it for free. |
 | 9 | The whole toolkit has **no required third-party dependencies**. | Every import in `tools/` is from the standard library; `tiktoken` is only tried optionally for an exact count and never needed. |
 | 10 | Every tool and workflow has unit or smoke tests. | `python -m unittest discover -s tests -v` (see the count in the README) and CI on two Python versions. Edge-case coverage is still thin; contributions welcome. |
+| 11 | Printable encodings (base64, hex, percent) cost more tokens than plain text, so "cryptic" notation is not a saving. | `python tools/codec_cost.py README.md` prints the comparison; the ratios are stated planning assumptions, and the direction is what is claimed. |
 
 ## 14.0 Reviewed by four models
 

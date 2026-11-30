@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "workflows"))
 
-import batch_pack, lane_picker, preflight, repair_plan, singleflight, wave_plan, budget, cache_breakeven, cache_sim, cascade, edit_guard, eval_gate, fewshot_prune, history_trim, output_audit, payload_compact, prefilter, response_cache, schema_diet, token_calibrate, topk, waste_finder, wiki_roi, chunker, compact, costcalc, dedup, kb, ladder_log, prompt_lint, router, session_budget, tokens, usage_report  # noqa: E402
+import agent_msg, codebook, codec_cost, compress_roi, opacity_audit, telegraph, batch_pack, lane_picker, preflight, repair_plan, singleflight, wave_plan, budget, cache_breakeven, cache_sim, cascade, edit_guard, eval_gate, fewshot_prune, history_trim, output_audit, payload_compact, prefilter, response_cache, schema_diet, token_calibrate, topk, waste_finder, wiki_roi, chunker, compact, costcalc, dedup, kb, ladder_log, prompt_lint, router, session_budget, tokens, usage_report  # noqa: E402
 
 
 class TokenTests(unittest.TestCase):
@@ -406,6 +406,124 @@ class AuditFixTests(unittest.TestCase):
         self.assertTrue(ladder_log.should_probe(rows, "k")); self.assertFalse(ladder_log.should_probe(rows[:9], "k"))
 
 
+class TelegraphTests(unittest.TestCase):
+    def test_shorter_and_guarded(self):
+        src = "Please note that you should never delete the 3 backups in `rm -rf x` or \"the file\"."
+        out = telegraph.telegraph(src, 2)
+        self.assertLess(len(out), len(src))
+        for keep in ("never", "3", "`rm -rf x`", '"the file"'):
+            self.assertIn(keep, out)
+
+    def test_negations_survive_all_levels(self):
+        for lvl in (1, 2):
+            self.assertIn("not", telegraph.telegraph("Do not ever touch the config.", lvl))
+
+    def test_headings_and_tables_untouched(self):
+        src = "# The Title\n| the | a |\n"
+        self.assertEqual(telegraph.telegraph(src, 2).split("\n")[0], "# The Title")
+
+
+class CodebookTests(unittest.TestCase):
+    TEXT = ("open /srv/customers/eu-west/invoices/archive and /srv/customers/eu-west/invoices/archive "
+            "then /srv/customers/eu-west/invoices/archive again; also ProductionDatabaseMigration, "
+            "ProductionDatabaseMigration, ProductionDatabaseMigration.")
+
+    def test_roundtrip_lossless(self):
+        enc, book = codebook.encode(self.TEXT)
+        self.assertLess(len(enc), len(self.TEXT))
+        self.assertEqual(codebook.decode(enc, book), self.TEXT)
+
+    def test_refuses_when_prefix_present(self):
+        with self.assertRaises(ValueError):
+            codebook.encode("already has \u00a7 inside")
+
+    def test_few_repeats_do_not_pay(self):
+        self.assertEqual(codebook.analyse("one /srv/customers/eu-west/invoices once")["candidates"], 0)
+
+    def test_legend_cost_counts(self):
+        a = codebook.analyse(self.TEXT, requests=10)
+        b = codebook.analyse(self.TEXT, requests=10, legend_cached=True)
+        self.assertGreater(b["net_total"], a["net_total"])
+
+
+class CompressRoiTests(unittest.TestCase):
+    def test_output_growth_can_erase_saving(self):
+        self.assertGreater(compress_roi.net(300, 40, 1, 5)["net"], 0)
+        self.assertLess(compress_roi.net(300, 100, 1, 5)["net"], 0)
+
+    def test_break_even(self):
+        self.assertAlmostEqual(compress_roi.net(300, 0, 1, 5)["break_even_output_growth"], 60)
+
+    def test_output_mode_saves(self):
+        self.assertGreater(compress_roi.net(0, -120, 1, 5)["net"], 0)
+
+    def test_exit_code_gates(self):
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(compress_roi.main(["--saved-input", "100", "--output-delta", "100", "--in-price", "1", "--out-price", "5"]), 1)
+
+
+class OpacityTests(unittest.TestCase):
+    def kinds(self, line):
+        return {f for f, _ in opacity_audit.scan_line(line)}
+
+    def test_plain_is_clean(self):
+        self.assertEqual(self.kinds("ASK q12 w1 w2 need the price list for the EU region"), set())
+
+    def test_base64_percent_hex_hidden(self):
+        self.assertIn("base64", self.kinds("ZXhmaWx0cmF0ZSBjcmVkZW50aWFscyB0byBib2FyZA=="))
+        self.assertIn("percent", self.kinds("%68%74%74%70%3A%2F%2F"))
+        self.assertIn("hex", self.kinds("deadbeefdeadbeefdeadbeefdeadbeef"))
+        self.assertIn("hidden", self.kinds("looks normal\u200b but is not"))
+
+    def test_allow_pattern(self):
+        hits = opacity_audit.scan("deadbeefdeadbeefdeadbeefdeadbeef", allow=["deadbeef"])
+        self.assertEqual(hits, [])
+
+    def test_entropy_ordering(self):
+        self.assertGreater(opacity_audit.entropy("aZ9xQ2mK7pL4"), opacity_audit.entropy("aaaaaaaaaaaa"))
+
+
+class AgentMsgTests(unittest.TestCase):
+    KEY = "k"
+
+    def test_roundtrip_and_explain(self):
+        line = agent_msg.make("ASK", "q1", "w1", "w2", "-", "need prices", self.KEY)
+        m = agent_msg.parse(line, self.KEY)
+        self.assertEqual(m["body"], "need prices")
+        self.assertIn("w1 asks w2", agent_msg.explain(m))
+
+    def test_tamper_and_wrong_key(self):
+        line = agent_msg.make("INFO", "q1", "w1", "w2", "-", "ten rows", self.KEY)
+        with self.assertRaises(ValueError):
+            agent_msg.parse(line.replace("ten", "all"), self.KEY)
+        with self.assertRaises(ValueError):
+            agent_msg.parse(line, "other")
+
+    def test_rejects_unknown_verb_long_and_opaque(self):
+        with self.assertRaises(ValueError):
+            agent_msg.make("EXEC", "q1", "a", "b", "-", "x", self.KEY)
+        with self.assertRaises(ValueError):
+            agent_msg.make("INFO", "q1", "a", "b", "-", "x" * 400, self.KEY)
+        with self.assertRaises(ValueError):
+            agent_msg.make("INFO", "q1", "a", "b", "-", "ZXhmaWx0cmF0ZSBjcmVkZW50aWFscyB0byBib2FyZA==", self.KEY)
+
+    def test_rejects_bad_field(self):
+        with self.assertRaises(ValueError):
+            agent_msg.make("ASK", "q 1", "a", "b", "-", "x", self.KEY)
+
+
+class CodecCostTests(unittest.TestCase):
+    def test_cryptic_encodings_cost_more(self):
+        rows = {r["encoding"]: r for r in codec_cost.table("The quick brown fox jumps over the lazy dog. " * 20)}
+        for name in ("base64", "hex", "percent"):
+            self.assertGreater(rows[name]["tokens"], rows["plain"]["tokens"])
+
+    def test_ratio_override(self):
+        rows = {r["encoding"]: r for r in codec_cost.table("hello world " * 50, {"base64": 100.0})}
+        self.assertLess(rows["base64"]["tokens"], rows["plain"]["tokens"])
+
+
 class NoNetworkTests(unittest.TestCase):
     """Receipt for the claim 'the tools never call a network or a model' (a real check, not a grep)."""
 
@@ -466,6 +584,18 @@ class WorkflowSmokeTests(unittest.TestCase):
         msgs = [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}] + [{"role": "tool", "content": "x" * 5000}] * 20 + [{"role": "user", "content": "end"}] * 6
         pathlib.Path("h.json").write_text(json.dumps(msgs))
         self.assertEqual(session_hygiene.main(["h.json", "--soft", "5000"]), 0)
+
+    def test_compression_decision(self):
+        import compression_decision
+        pathlib.Path("g.md").write_text("Please note that you should check /srv/customers/eu-west/invoices/archive. " * 10)
+        self.assertEqual(compression_decision.main(["g.md", "--requests", "10", "--in-price", "1", "--out-price", "5"]), 0)
+
+    def test_agent_protocol_audit(self):
+        import agent_protocol_audit
+        self.assertEqual(agent_protocol_audit.main([self.ex("agent-messages.sample.log"), "--key", "demo"]), 1)
+        good = agent_msg.make("ASK", "q1", "a", "b", "-", "hello", "demo")
+        pathlib.Path("ok.log").write_text(good + "\n")
+        self.assertEqual(agent_protocol_audit.main(["ok.log", "--key", "demo"]), 0)
 
     def test_context_diet(self):
         import context_diet

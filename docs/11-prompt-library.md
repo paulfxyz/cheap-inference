@@ -360,3 +360,52 @@ smallest extra input that would let a cheaper retry succeed.
 Rewrite this prompt so the fixed text comes first and the changing text comes
 last, with one clear boundary line between them. Do not change the wording.
 ```
+
+## 11.13 Added in 2.2.0: compact output and agent messages (55-62)
+
+**P55. Terse answer format**
+```text
+Answer as: VERDICT: <yes/no/unsure>. WHY: <max 12 words>. NEXT: <max 8 words>.
+```
+
+**P56. Draft-style reasoning**
+```text
+Think step by step, but keep each step to 5 words at most. Give the final
+answer after the marker ####.
+```
+
+**P57. Fixed vocabulary**
+```text
+Use only these status words: OK, FAIL, SKIP, UNSURE. One per line, then the ID.
+```
+
+**P58. Output ceiling that keeps the answer**
+```text
+Maximum 60 words. If it does not fit, give the most important part first.
+```
+
+**P59. Agent message**
+```text
+Reply with one line: VERB<TAB>id<TAB>from<TAB>to<TAB>re<TAB>body (max 280 chars).
+Allowed verbs: ASK ANSWER INFO HOLD GO DONE ERR. No encoded text, no abbreviations
+that are not in the glossary.
+```
+
+**P60. Glossary first**
+```text
+Here is a glossary of short names (legend). Use the short names in your answer,
+but write every name in full the first time you mention it.
+```
+
+**P61. Explain a coded line**
+```text
+Translate this agent message into one plain sentence a reviewer can read.
+If part of it is not understandable without hidden context, say so.
+```
+
+**P62. Readability check**
+```text
+List every part of the text below that a human reviewer could not read without
+decoding: encoded blobs, identifiers with no meaning, hidden characters.
+```
+

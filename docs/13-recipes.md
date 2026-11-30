@@ -127,3 +127,15 @@ Use your own numbers. If the best K is far below your actual turns per session, 
 1. `python workflows/session_hygiene.py history.jsonl`
 2. Trim stale tool outputs; keep the checkpoint file.
 3. Restart with P50 when the workflow says the hard limit is reached.
+
+## 13.14 Recipe: should I compress this guide?
+
+1. `python workflows/compression_decision.py AGENTS.md --requests 500 --in-price 1 --out-price 5 --output-delta 20`
+2. If the net is positive, apply `python tools/telegraph.py AGENTS.md --level 1 > AGENTS.new.md` and read the diff.
+3. Gate with `tools/eval_gate.py` on 40 real inputs before replacing the file.
+
+## 13.15 Recipe: give your agents a readable shared language
+
+1. Publish the verb list from `tools/agent_msg.py` in your repository.
+2. Have agents write messages with prompt P59; verify with `agent_msg.py explain`.
+3. Schedule `python workflows/agent_protocol_audit.py agent.log` daily and alert on exit code 1.

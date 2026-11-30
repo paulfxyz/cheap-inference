@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.0 - 2026-11-30
+
+Compact notation, researched: what "cryptic agent language" can and cannot save.
+
+### Added
+- Chapter 18: sources, numbers and verdicts on clipped output, clipped input, learned prompt compression, encodings, and what the 2026 OpenAI / Hugging Face incident reports show about agent message style.
+- Six tools: `telegraph.py` (guarded clipped prose), `codebook.py` (lossless aliases net of legend), `compress_roi.py` (net money incl. output growth), `codec_cost.py` (encodings cost more), `opacity_audit.py` (unreadable text tripwire), `agent_msg.py` (fixed verbs, signed, readable messages). 40 tools in total.
+- Two workflows: `compression_decision.py`, `agent_protocol_audit.py` (10 in total).
+- Prompts 55 to 62, tips 155 to 174, recipes 13.14 and 13.15, checklist items, claim 11, `examples/agent-messages.sample.log`.
+- 23 new tests (112 in total).
+
+### Changed
+- README, badges, hero text and counts updated; chapter 17 lists the new workflows.
+
 ## 2.1.0 - 2026-11-27
 
 Reviewed by four frontier models through OpenRouter, then extended.

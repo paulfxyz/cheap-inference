@@ -4,29 +4,29 @@
 
 <br>
 
-# cheap-inference <sub>2.1.0</sub>
+# cheap-inference <sub>2.2.0</sub>
 
 ### Pay for the tokens that change the answer.
 
-A tested, zero-dependency Python toolkit (34 tools, 8 workflows) and a 17-chapter field guide, reviewed by four frontier models, for cutting what you spend on language models. Load less. Redo less. Check with code. Route cheap first. Fan out with summaries.
+A tested, zero-dependency Python toolkit (40 tools, 10 workflows) and an 18-chapter field guide, reviewed by four frontier models, for cutting what you spend on language models. Load less. Redo less. Check with code. Route cheap first. Fan out with summaries.
 
 <br>
 
-<a href="https://github.com/paulfxyz/cheap-inference/actions/workflows/ci.yml"><img src="docs/images/badges/tests.svg" alt="89 tests, run in CI"></a>
+<a href="https://github.com/paulfxyz/cheap-inference/actions/workflows/ci.yml"><img src="docs/images/badges/tests.svg" alt="112 tests, run in CI"></a>
 <a href="LICENSE"><img src="docs/images/badges/licence.svg" alt="Licence: MIT"></a>
-<img src="docs/images/badges/version.svg" alt="Version 2.1.0">
+<img src="docs/images/badges/version.svg" alt="Version 2.2.0">
 <img src="docs/images/badges/python.svg" alt="Python 3.10+">
 <img src="docs/images/badges/dependencies.svg" alt="Dependencies: 0">
 <img src="docs/images/badges/tokens.svg" alt="Tokens spent on checks: 0">
-<img src="docs/images/badges/tools.svg" alt="34 tools">
-<img src="docs/images/badges/prompts.svg" alt="54 prompts">
-<img src="docs/images/badges/tips.svg" alt="154 tips">
-<a href="https://github.com/paulfxyz/cheap-inference/releases/tag/v2.1.0"><img src="docs/images/badges/release.svg" alt="Release v2.1.0"></a>
+<img src="docs/images/badges/tools.svg" alt="40 tools">
+<img src="docs/images/badges/prompts.svg" alt="62 prompts">
+<img src="docs/images/badges/tips.svg" alt="174 tips">
+<a href="https://github.com/paulfxyz/cheap-inference/releases/tag/v2.2.0"><img src="docs/images/badges/release.svg" alt="Release v2.2.0"></a>
 <a href="https://github.com/paulfxyz/cheap-inference/stargazers"><img src="docs/images/badges/star.svg" alt="Star on GitHub"></a>
 
 <br><br>
 
-[**Quick start**](#quick-start) &nbsp;·&nbsp; [**The five levers**](#the-five-levers) &nbsp;·&nbsp; [**Tools**](#the-tools) &nbsp;·&nbsp; [**Field guide**](#the-field-guide) &nbsp;·&nbsp; [**Prompts**](docs/11-prompt-library.md) &nbsp;·&nbsp; [**154 tips**](docs/12-tips-and-tweaks.md) &nbsp;·&nbsp; [**Workflows**](docs/17-workflows.md) &nbsp;·&nbsp; [**Review**](docs/15-multi-model-review.md) &nbsp;·&nbsp; [**Receipts**](docs/14-claims-and-receipts.md)
+[**Quick start**](#quick-start) &nbsp;·&nbsp; [**The five levers**](#the-five-levers) &nbsp;·&nbsp; [**Tools**](#the-tools) &nbsp;·&nbsp; [**Field guide**](#the-field-guide) &nbsp;·&nbsp; [**Prompts**](docs/11-prompt-library.md) &nbsp;·&nbsp; [**174 tips**](docs/12-tips-and-tweaks.md) &nbsp;·&nbsp; [**Workflows**](docs/17-workflows.md) &nbsp;·&nbsp; [**Compact notation**](docs/18-compact-notation.md) &nbsp;·&nbsp; [**Review**](docs/15-multi-model-review.md) &nbsp;·&nbsp; [**Receipts**](docs/14-claims-and-receipts.md)
 
 </div>
 
@@ -51,7 +51,7 @@ Every claim below has a command that checks it. Run them. If one fails for you, 
 <td width="33%" valign="top">
 
 ### 0 tokens
-The 34 tools never call a model or the network, so every check is free. Repairing what a check finds still costs what it costs.
+The 40 tools never call a model or the network, so every check is free. Repairing what a check finds still costs what it costs.
 
 <sub>Receipt: `python -m unittest tests.test_tools.NoNetworkTests` fails on any network import.</sub>
 
@@ -220,7 +220,7 @@ Forty documents in the main thread are paid for on every later turn. Forty worke
 
 ## The tools
 
-Thirty-four single-file tools in [`tools/`](tools/). Standard library only. Every function documented. Every tool has tests. The first 13 are the foundation; the 21 marked new in 2.1.0 come from a [four-model review](docs/15-multi-model-review.md) and are explained in [chapter 16](docs/16-advanced-techniques.md).
+Forty single-file tools in [`tools/`](tools/). Standard library only. Every function documented. Every tool has tests. The first 13 are the foundation; the 21 marked new in 2.1.0 come from a [four-model review](docs/15-multi-model-review.md) ([chapter 16](docs/16-advanced-techniques.md)); the 6 marked 2.2.0 come from the [compact-notation research](docs/18-compact-notation.md).
 
 | Tool | What it does for you | Tokens |
 | --- | --- | :-: |
@@ -258,6 +258,12 @@ Thirty-four single-file tools in [`tools/`](tools/). Standard library only. Ever
 | [`edit_guard.py`](tools/edit_guard.py) | **New.** Applies SEARCH/REPLACE patches all-or-nothing | 0 |
 | [`eval_gate.py`](tools/eval_gate.py) | **New.** Quality gate with Wilson confidence intervals for any cost change | 0 |
 | [`lane_picker.py`](tools/lane_picker.py) | **New.** Cheapest service lane that meets a deadline | 0 |
+| [`telegraph.py`](tools/telegraph.py) | **New in 2.2.0.** Clipped prose that never touches code, quotes, numbers or negations | 0 |
+| [`codebook.py`](tools/codebook.py) | **New in 2.2.0.** Lossless aliases for repeated long strings, net of the legend cost | 0 |
+| [`compress_roi.py`](tools/compress_roi.py) | **New in 2.2.0.** Net money of input or output compression, with the break-even output growth | 0 |
+| [`codec_cost.py`](tools/codec_cost.py) | **New in 2.2.0.** Shows base64, hex and percent encodings cost MORE tokens than plain text | 0 |
+| [`opacity_audit.py`](tools/opacity_audit.py) | **New in 2.2.0.** Flags encoded blobs, hidden characters and identifier soup in logs | 0 |
+| [`agent_msg.py`](tools/agent_msg.py) | **New in 2.2.0.** Fixed verbs, signed one-line messages between agents, readable by humans | 0 |
 
 <br>
 
@@ -325,7 +331,7 @@ Every tool file opens with a plain-language explanation of why it exists, a work
 
 ## Workflows
 
-Eight routines in [`workflows/`](workflows/) chain the tools for real situations. Each prints a Markdown report and calls no model. Details in [chapter 17](docs/17-workflows.md).
+Ten routines in [`workflows/`](workflows/) chain the tools for real situations. Each prints a Markdown report and calls no model. Details in [chapter 17](docs/17-workflows.md).
 
 | Workflow | Use it when | Command |
 | --- | --- | --- |
@@ -337,12 +343,18 @@ Eight routines in [`workflows/`](workflows/) chain the tools for real situations
 | [`long_doc_qa.py`](workflows/long_doc_qa.py) | One question about a long document | `python workflows/long_doc_qa.py doc.md "question"` |
 | [`repair_failed_fields.py`](workflows/repair_failed_fields.py) | Some model-filled fields are invalid | `python workflows/repair_failed_fields.py records.json schema.json` |
 | [`cache_decision.py`](workflows/cache_decision.py) | Should this prefix be cached and warmed | `python workflows/cache_decision.py --prefix p.txt --requests 40` |
+| [`compression_decision.py`](workflows/compression_decision.py) | Should this text be compressed at all | `python workflows/compression_decision.py guide.md --in-price 1 --out-price 5` |
+| [`agent_protocol_audit.py`](workflows/agent_protocol_audit.py) | Are agent messages still compact and readable | `python workflows/agent_protocol_audit.py agent.log` |
 
 Two GitHub Actions ship with them: `cost-gate.yml` blocks pull requests that bloat always-loaded files or break the knowledge base, and `weekly-audit.yml` runs the audit every Monday.
 
 ## Reviewed by four frontier models
 
 Version 2.1.0 started with an audit. The whole 2.0.0 repository was sent through OpenRouter to Claude Fable 5.2, Gemini 4 Neon and GPT 6.2 Astra, with Grok 4.7 as a fourth opinion. They returned 61 findings and 39 technique ideas. We verified each, fixed what held up, and declined what did not. The biggest corrections: prompt-cache writes can cost more than plain input, the old "50 to 100 sources" wiki threshold was arbitrary, the quote check proves a string exists and not that a claim is supported, and `chars / 4` under-counts code. Method, consensus table and every raw answer: [chapter 15](docs/15-multi-model-review.md) and [`docs/reviews/`](docs/reviews/).
+
+## Can cryptic agent language cut the bill?
+
+Version 2.2.0 researched whether writing context in a cryptic, code-like shorthand, like the agent messages in the 2026 OpenAI and Hugging Face incident, makes inference cheaper. The short answer: the shorthand there was forced by a character-limited channel, and encodings such as base64 cost more tokens, not fewer. What does work is compact but readable output formats, a fixed verb list with short IDs, aliases with a published legend, and signed, logged messages. Evidence, numbers and sources: [chapter 18](docs/18-compact-notation.md).
 
 ## The field guide
 
@@ -358,13 +370,14 @@ Version 2.1.0 started with an audit. The whole 2.0.0 repository was sent through
 | 8 | [Caching, ordering, batching](docs/08-caching-and-batching.md) | Prefix caching, prompt order, local result cache |
 | 9 | [Failure modes](docs/09-failure-modes.md) | Dead zone, scale, over-pruning, security |
 | 10 | [Checklist](docs/10-checklist.md) | Ten-minute, one-hour and weekly wins, red flags, glossary |
-| 11 | [Prompt library](docs/11-prompt-library.md) | **54 copy-paste prompts** for setup, ingest, query, review, routing, fan-out, output shaping |
-| 12 | [Tips and tweaks](docs/12-tips-and-tweaks.md) | **154 small changes**, each cheap to try and easy to undo |
-| 13 | [Recipes](docs/13-recipes.md) | Thirteen end-to-end recipes combining the tools |
+| 11 | [Prompt library](docs/11-prompt-library.md) | **62 copy-paste prompts** for setup, ingest, query, review, routing, fan-out, output shaping |
+| 12 | [Tips and tweaks](docs/12-tips-and-tweaks.md) | **174 small changes**, each cheap to try and easy to undo |
+| 13 | [Recipes](docs/13-recipes.md) | Fifteen end-to-end recipes combining the tools |
 | 14 | [Claims and receipts](docs/14-claims-and-receipts.md) | Every bold claim with the command that checks it, and what we do not claim |
 | 15 | [Multi-model review](docs/15-multi-model-review.md) | What four frontier models found, what we accepted and what we declined |
 | 16 | [Advanced techniques](docs/16-advanced-techniques.md) | The 21 new tools: problem, method, risk, command |
-| 17 | [Workflows](docs/17-workflows.md) | Eight chained routines and two GitHub Actions |
+| 17 | [Workflows](docs/17-workflows.md) | Ten chained routines and two GitHub Actions |
+| 18 | [Compact notation](docs/18-compact-notation.md) | What cryptic agent language can and cannot save, with sources and a readable signed protocol |
 
 <br>
 
@@ -474,13 +487,13 @@ Everything used to announce 2.0.0 (not re-rendered for 2.1.0), in [`social-kit/`
 ```
 cheap-inference/
 ├── README.md, CHANGELOG.md, VERSION
-├── docs/            17 chapters (+ docs/reviews: raw model audits) + animated and static SVG illustrations (docs/images/)
-├── tools/           34 stdlib-only Python tools
-├── workflows/       8 chained routines
+├── docs/            18 chapters (+ docs/reviews: raw model audits) + animated and static SVG illustrations (docs/images/)
+├── tools/           40 stdlib-only Python tools
+├── workflows/       10 chained routines
 ├── social-kit/      announcement copy, cover video, gallery, animated icons
 ├── templates/       AGENTS.md, hot.md, ingest skill, post-edit and session-start hooks
 ├── examples/        sample-kb (clean), broken-kb (every error), budget, price, log and lane samples
-├── tests/           89 unit and smoke tests
+├── tests/           112 unit and smoke tests
 └── .github/         CI on Python 3.10 and 3.12, cost gate, weekly audit
 ```
 

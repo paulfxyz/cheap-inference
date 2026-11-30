@@ -70,3 +70,11 @@ Copy this into your own notes. Items are ordered from cheapest-to-do and highest
 - [ ] Output and reasoning tokens audited this week.
 - [ ] Bulk jobs prefiltered, packed in micro-batches, and repaired field by field.
 - [ ] Unattended scripts use `set -eo pipefail` and stage only the folders they own.
+
+## Added in 2.2.0
+
+- [ ] Output is terse by format (fixed shape or vocabulary), measured with `eval_gate.py`.
+- [ ] No encoding (base64, hex, percent) used to "save tokens".
+- [ ] Inter-agent messages use a published verb list, are signed, and are logged readably.
+- [ ] `agent_protocol_audit.py` runs daily; unreadable lines trigger a review.
+- [ ] Compression decisions go through `compress_roi.py`, including the output-growth check.

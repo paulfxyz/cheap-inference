@@ -1,6 +1,6 @@
 # 12. Tips and tweaks
 
-> One hundred and 54 concrete, small changes. Each is cheap to try and easy to undo. Grouped by where the savings come from. Measure before and after with `tools/tokens.py` or `tools/usage_report.py`.
+> One hundred and 174 concrete, small changes. Each is cheap to try and easy to undo. Grouped by where the savings come from. Measure before and after with `tools/tokens.py` or `tools/usage_report.py`.
 
 ## 12.1 Always-loaded context (1-15)
 
@@ -182,3 +182,26 @@
 152. Probe one rung lower now and then so the ladder floor can fall.
 153. The check costs zero tokens; fixing what it finds costs what it costs. Say both.
 154. Ask several different models to review your own repository; keep only what you can verify.
+
+## 12.10 Added in 2.2.0 (155-174)
+
+155. Compress the OUTPUT before the input; the evidence is strongest there.
+156. Never assume input compression saves money: output tokens cost more and answers can grow. Run `compress_roi.py`.
+157. Ask for a fixed answer shape (VERDICT, WHY, NEXT) instead of free prose.
+158. Cap each reasoning step at a few words if your task tolerates it, and gate the change.
+159. Use a closed vocabulary for statuses so replies are one token or two.
+160. Alias a long path only if it repeats; `codebook.py` tells you the break-even.
+161. Put the alias legend in the cached prefix, or you pay for it on every request.
+162. Never encode text (base64, hex, percent) to save tokens: it costs more.
+163. Send file paths or hashes between agents, never encoded file bodies.
+164. Give agents a published verb list and reject unknown verbs.
+165. Keep agent messages under a few hundred characters, in readable words.
+166. Sign inter-agent messages with HMAC and a key kept outside prompts.
+167. Log every inter-agent message where a human can read it.
+168. Run an opacity audit on agent logs daily; rising unreadable lines is an alarm.
+169. Treat unreadable shorthand as a defect even when it is cheap.
+170. Keep telegraphic rewriting for static reviewed text, not for user questions.
+171. Never drop negations, numbers or code when shortening text.
+172. Review a clipped guide with a diff before you ship it.
+173. Fewer tokens per message can mean more messages; count total tokens.
+174. A channel limit makes agents terse; a readable limit (like 280 characters) gets the same effect safely.

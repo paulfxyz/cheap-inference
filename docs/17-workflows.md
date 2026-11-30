@@ -1,6 +1,6 @@
 # 17. Workflows
 
-A tool does one thing. A workflow chains several tools into a routine you run when a real situation comes up. Eight workflows live in [`workflows/`](../workflows/), each with `--help`, a printed Markdown report, and zero model calls. Two of them also run as GitHub Actions.
+A tool does one thing. A workflow chains several tools into a routine you run when a real situation comes up. Ten workflows live in [`workflows/`](../workflows/), each with `--help`, a printed Markdown report, and zero model calls. Two of them also run as GitHub Actions.
 
 ## 17.1 Weekly audit
 - **When.** Once a week, 20 minutes. Chain: usage report, output audit, waste finder, budget, prompt lint, stale pages, duplicates.
@@ -47,7 +47,19 @@ A tool does one thing. A workflow chains several tools into a routine you run wh
 - **Chain.** Token count, cache break-even, wave plan.
 - **Run.** `python workflows/cache_decision.py --prefix prompt-prefix.txt --requests 40 --write 1.25 --read 0.1`
 
-## 17.9 GitHub Actions
+## 17.9 Compression decision
+- **When.** You are tempted to shrink a prompt, guide or reference file.
+- **Chain.** Encoding cost, telegraphic saving, alias saving net of legend, net money including output growth.
+- **Run.** `python workflows/compression_decision.py guide.md --requests 500 --in-price 1 --out-price 5 --output-delta 20`
+- **Then.** Gate with `eval_gate.py`. See [chapter 18](18-compact-notation.md).
+
+## 17.10 Agent protocol audit
+- **When.** Agents exchange messages through a log or queue.
+- **Chain.** Parse and verify each line, scan for unreadable content, summarise sizes.
+- **Run.** `AGENT_MSG_KEY=... python workflows/agent_protocol_audit.py examples/agent-messages.sample.log`
+- **Exit code.** 1 when any line is invalid or unreadable.
+
+## 17.11 GitHub Actions
 
 | File | Trigger | What it does |
 | --- | --- | --- |
