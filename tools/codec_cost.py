@@ -33,10 +33,10 @@ WORKED EXAMPLE
     hex              55880     31044     4.45x
     percent          42620     21310     3.06x
     gzip+base64      13936      8710     1.25x
-    verdict: only telegraphic cheaper than plain; the cryptic encodings cost more.
+    verdict (under the stated ratios): cheaper than plain: telegraphic; costlier: base64, hex, percent, gzip+base64. Re-check with your tokenizer.
     (output for this repository's README.md; telegraphic saves little on Markdown with many guards)
 
-Exit codes: 0 ok, 2 bad input.
+Exit codes: 0 ok, 2 bad input (missing file, bad --ratios, empty input).
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ RATIOS = {"plain": 4.0, "telegraphic": 4.0, "base64": 1.6, "hex": 1.8, "percent"
 
 
 def _percent(raw: bytes) -> str:
-    """Percent-escape every byte except unreserved ASCII (what URL encoders do). Hand-written
+    """Percent-escape every byte except unreserved ASCII (so plain English with spaces and punctuation grows, a single word does not) (what URL encoders do). Hand-written
     so this tool imports no urllib: the repository promises its tools import no network modules."""
     keep = set(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
     return "".join(chr(b) if b in keep else f"%{b:02X}" for b in raw)
@@ -72,15 +72,29 @@ def encodings(text: str) -> dict[str, str]:
     }
 
 
+def check_ratios(ratios) -> dict[str, float]:
+    """Validate --ratios: a mapping of KNOWN encoding names to finite positive numbers."""
+    if ratios is None:
+        return {}
+    if not isinstance(ratios, dict):
+        raise ValueError("--ratios must be a JSON object")
+    for k, v in ratios.items():
+        if k not in RATIOS:
+            raise ValueError(f"unknown encoding {k!r}; known: {', '.join(RATIOS)}")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 < v < float("inf"):
+            raise ValueError(f"ratio for {k!r} must be a finite number > 0")
+    return ratios
+
+
 def table(text: str, ratios: dict[str, float] | None = None) -> list[dict]:
-    r = {**RATIOS, **(ratios or {})}
+    r = {**RATIOS, **check_ratios(ratios)}
     rows = []
     for name, enc in encodings(text).items():
         tokens = round(len(enc) / r[name])
         rows.append({"encoding": name, "chars": len(enc), "tokens": tokens})
-    base = rows[0]["tokens"] or 1
+    base = rows[0]["tokens"]
     for row in rows:
-        row["vs_plain"] = row["tokens"] / base
+        row["vs_plain"] = row["tokens"] / base if base else None     # None = empty input, no baseline
     return rows
 
 
@@ -92,16 +106,20 @@ def main(argv: list[str] | None = None) -> int:
     try:
         text = pathlib.Path(a.file).read_text(encoding="utf-8")
         ratios = json.loads(a.ratios) if a.ratios else None
-    except (OSError, ValueError) as e:
+        rows = table(text, ratios)
+    except (OSError, ValueError) as e:                 # json.JSONDecodeError is a ValueError
         print(f"codec_cost: {e}", file=sys.stderr)
         return 2
-    rows = table(text, ratios)
+    if rows[0]["tokens"] == 0:
+        print("codec_cost: empty input, nothing to compare", file=sys.stderr)
+        return 2
     print(f"{'encoding':<14}{'chars':>8}{'~tokens':>10}{'vs plain':>10}")
     for r in rows:
         print(f"{r['encoding']:<14}{r['chars']:>8}{r['tokens']:>10}{r['vs_plain']:>9.2f}x")
     cheaper = [r["encoding"] for r in rows[1:] if r["vs_plain"] < 1]
-    print("verdict: only " + ", ".join(cheaper) + " cheaper than plain; the cryptic encodings cost more." if cheaper
-          else "verdict: nothing beats plain text here.")
+    costlier = [r["encoding"] for r in rows[1:] if r["vs_plain"] > 1]
+    print(f"verdict (under the stated ratios): cheaper than plain: {', '.join(cheaper) or 'none'}; "
+          f"costlier: {', '.join(costlier) or 'none'}. Re-check with your tokenizer.")
     return 0
 
 

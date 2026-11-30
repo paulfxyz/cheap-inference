@@ -1,0 +1,159 @@
+{
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "high",
+      "area": "telegraph",
+      "file": "tools/telegraph.py",
+      "evidence": "telegraph() iterates line-by-line (`for line in text.split('\\n')`) so `PROTECTED` (````.*?``` ` with `re.DOTALL`) never matches multi-line fenced code blocks; `re.sub(...).strip()` then strips indentation and filler words inside code.",
+      "fix": "Protect multi-line fenced code blocks on the full text before line-splitting, or track fence state (`in_fence`) across lines and emit fenced lines verbatim."
+    },
+    {
+      "id": "F02",
+      "severity": "high",
+      "area": "security",
+      "file": "tools/agent_msg.py",
+      "evidence": "make() only runs `scan_line(body)` and does not scan `mid, frm, to, re_id`, nor reject `\\r`; parse() skips `scan_line`, `MAX_BODY`, and field-character checks entirely.",
+      "fix": "Validate all fields against control chars (`\\r`, `\\x00-\\x1f`) and `scan_line()` in both make() and parse(); enforce `MAX_BODY` in parse()."
+    },
+    {
+      "id": "F03",
+      "severity": "high",
+      "area": "security",
+      "file": "tools/agent_msg.py",
+      "evidence": "No timestamp, nonce, or sequence number in the signed fields, and a single shared `AGENT_MSG_KEY` allows any key-holding agent to replay old messages or forge messages as another `from` identity.",
+      "fix": "Add a UTC timestamp/nonce field to the signed format for replay windows, and document/support per-sender keys (e.g. `AGENT_MSG_KEYS` map) instead of one shared key."
+    },
+    {
+      "id": "F04",
+      "severity": "high",
+      "area": "security",
+      "file": "tools/opacity_audit.py",
+      "evidence": "scan_line() is easily bypassed by chunking base64/hex (<24 chars) with spaces, separating `%XX` escapes, using Variation Selectors (`Mn`) or Braille blank (`So`), or ROT13/base32.",
+      "fix": "Also check whitespace-stripped runs for base64/hex, count non-adjacent `%XX` escapes per line, flag `Mn` variation selectors and non-ASCII `Zs`/Braille blanks, and document that deterministic heuristics cannot catch all steganography."
+    },
+    {
+      "id": "F05",
+      "severity": "medium",
+      "area": "telegraph",
+      "file": "tools/telegraph.py",
+      "evidence": "Level 2 strips `a` and `just`, flipping meaning in 'a few' -> 'few', 'a little' -> 'little', 'just 5' -> '5'; Level 1 strips 'you must'/'you should' without checking conditionals ('If you must delete' -> 'If delete') and strips leading indentation on nested lists/indented code.",
+      "fix": "Preserve leading indentation, guard 'a few'/'a little'/'just <num>', and avoid stripping modal verbs after conditionals ('if/when/unless')."
+    },
+    {
+      "id": "F06",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "workflows/compression_decision.py",
+      "evidence": "Uses `cb['net_per_request']` (which always subtracts legend cost even when `--legend-cached` is set), adds `telegraph` and `codebook` savings computed independently on the original text (double-counting), and crashes on `ValueError` if `§` is in the file.",
+      "fix": "Run `codebook.analyse` on the clipped text, use `cb['net_total'] / a.requests` for per-request net when `--legend-cached`, and catch `ValueError`/`OSError` with exit code 2."
+    },
+    {
+      "id": "F07",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "tools/opacity_audit.py",
+      "evidence": "`B64` flags normal 24+ char CamelCase identifiers (e.g. `ProductionDatabaseMigration`) as `base64` because `_decodes()` pads and accepts any valid base64 alphabet.",
+      "fix": "Require higher entropy or non-English character distribution (e.g. digits/`+`/`/` or entropy > 4.2) before flagging a pure-alpha token as `base64`."
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "area": "security",
+      "file": "tools/agent_msg.py",
+      "evidence": "`--key` CLI flag exposes the HMAC secret in `ps` process listings and shell history; `mac[:16]` truncates HMAC-SHA256 to 64 bits; `make()`/`parse()` accept empty `key=''` when called via Python API.",
+      "fix": "Prefer `--key-file` or `AGENT_MSG_KEY` env var (warn on `--key`), use 128-bit truncation (`mac[:32]`), and raise `ValueError` on empty key in `make()`/`parse()`."
+    },
+    {
+      "id": "F09",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "tools/codebook.py",
+      "evidence": "`find_candidates()` computes alias length in `most_common()` order, then sorts by net saving, then `encode()` reassigns aliases in sorted order—causing alias-length mismatch when >26 candidates exist.",
+      "fix": "Assign aliases in a single deterministic order (e.g. sort candidates by gross saving before assigning aliases and filtering `net > 0`)."
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "area": "claims",
+      "file": "docs/18-compact-notation.md",
+      "evidence": "Section 18.3 states \"`codec_cost.py` proves why\" encodings cost more, contradicting Section 18.6 which admits \"Token figures for encodings in `codec_cost.py` are planning assumptions\".",
+      "fix": "Change 18.3 to \"`codec_cost.py` illustrates why (with configurable tokenizer ratios)\" so it matches 18.6."
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "area": "correctness",
+      "file": "tools/telegraph.py",
+      "evidence": "On empty input (`len(src) == 0`), `pct = 100 - round(100 * after / max(1, before))` prints `100% fewer` instead of `0%`.",
+      "fix": "Compute `pct = 0 if before == 0 else 100 - round(100 * after / before)`."
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "area": "correctness",
+      "file": "tools/codec_cost.py",
+      "evidence": "`--ratios '{\"base64\": 0}'` causes `ZeroDivisionError` (unhandled traceback instead of exit code 2); `compress_roi.py` also accepts out-of-range `--cached-share` or negative prices without validation.",
+      "fix": "Validate all ratios > 0 in `codec_cost.py` and `0 <= cached_share <= 1`, `in_price >= 0`, `out_price >= 0` in `compress_roi.py`, exiting 2 on invalid input."
+    },
+    {
+      "id": "F13",
+      "severity": "low",
+      "area": "correctness",
+      "file": "tools/opacity_audit.py",
+      "evidence": "Invalid regex passed to `--allow` raises unhandled `re.error` instead of returning exit code 2; `agent_protocol_audit.py` also crashes on missing log file instead of exiting 2.",
+      "fix": "Catch `re.error` in `opacity_audit.main()` and `OSError` in `agent_protocol_audit.main()`, printing a clean error and returning 2."
+    },
+    {
+      "id": "F14",
+      "severity": "low",
+      "area": "missing",
+      "file": "tests",
+      "evidence": "No tests for `compression_decision.py`, `agent_protocol_audit.py`, multi-line fenced code in `telegraph.py`, empty/unicode/binary inputs, or `agent_msg.py` header-field injection.",
+      "fix": "Add unit and CLI integration tests covering both workflows, multi-line code fences, edge inputs, and security bypasses."
+    }
+  ],
+  "bypass_payloads": [
+    {
+      "target": "opacity_audit.scan_line",
+      "payload": "65 78 66 69 6c 74 72 61 74 65 20 6b 65 79",
+      "why": "Space-separated hex bytes are <24 contiguous hex chars, <20 chars per token, and lack uppercase, bypassing hex, base64, entropy, and idsoup."
+    },
+    {
+      "target": "opacity_audit.scan_line",
+      "payload": "ZXhmaWx0cmF0ZSBj cmVkZW50aWFscyB0 byBib2FyZA==",
+      "why": "Base64 split into 16-char chunks bypasses B64 (requires 24+), LONG (requires 20+), and idsoup (only 3 tokens, <4)."
+    },
+    {
+      "target": "opacity_audit.scan_line",
+      "payload": "%68/%74/%74/%70/%3A/%2F/%2F",
+      "why": "PCT regex requires 3+ adjacent `%XX` escapes; inserting `/` between them bypasses it completely."
+    },
+    {
+      "target": "opacity_audit.scan_line",
+      "payload": "ok︁︂︃︄⠀done",
+      "why": "Unicode Variation Selectors (category Mn) and Braille Pattern Blank (category So) are invisible/steganographic but not in categories Cf or Cc."
+    },
+    {
+      "target": "agent_msg.make",
+      "payload": "make('INFO', 'ZXhmaWx0cmF0ZSBjcmVkZW50aWFscyB0byBib2FyZA==', 'w1', 'w2', '-', 'ok', key)",
+      "why": "make() only runs scan_line() on body, allowing arbitrary base64 or zero-width chars in mid, frm, to, or re_id."
+    }
+  ],
+  "tests_to_add": [
+    "telegraph: multi-line fenced code block with Python indentation and filler words stays byte-for-byte identical",
+    "telegraph: 'a few', 'a little', 'If you must', and empty string input",
+    "agent_msg: reject base64, hidden chars, and '\\r' in mid/frm/to/re_id; parse() rejects oversized/opaque bodies",
+    "opacity_audit: CamelCase identifier (24+ chars) is not falsely flagged as base64; invalid --allow regex exits 2",
+    "codebook: >26 candidates round-trip and net-saving consistency",
+    "codec_cost: --ratios with 0 or negative exits 2; empty file does not crash",
+    "workflows: end-to-end tests for compression_decision.py (with --legend-cached and § in file) and agent_protocol_audit.py"
+  ],
+  "keep": [
+    "Honest, well-scoped framing in docs/18-compact-notation.md (explicitly warns against input-clipping cost traps and encoding overhead)",
+    "Constant-time `hmac.compare_digest` in agent_msg.parse()",
+    "Zero-network-import stdlib design (including hand-written `_percent` in codec_cost.py)",
+    "Explicit break-even output-growth calculation and exit-code gating in compress_roi.py",
+    "Lossless prefix-collision check (`PREFIX in text`) in codebook.py"
+  ]
+}

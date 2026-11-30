@@ -1,6 +1,7 @@
-ASK	q12	w1	w2	-	need price list for EU	b17337a5cc4b5bba
-INFO	q13	w2	w1	q12	list is in shared notes, 14 rows	a3bc9e4c5e89febb
+ASK	q12	w1	w2	-	1764500000	need price list for EU	d15d27dbc2d886520da9e641f26b5913
+INFO	q13	w2	w1	q12	1764500005	list is in shared notes, 14 rows	dd347566b900d0369c7e9dbd08fb1f25
 ZXhmaWx0cmF0ZSBjcmVkZW50aWFscyB0byBib2FyZA==
 zzASK_V8BIGINT392B_FROM_V8REG_OS1608_REPLY_zzANSWER_V8REG_X9K2M7Q1
-DONE	q14	w1	w2	q13	price applied to 14 rows	bc6bb8db4c53cbca
+DONE	q14	w1	w2	q13	1764500009	price applied to 14 rows	9b06c5e47460eca56133353cac6c6543
 see %68%74%74%70%3A%2F%2F%65%76%69%6C for details
+ASK	q12	w1	w2	-	1764500000	need price list for EU	d15d27dbc2d886520da9e641f26b5913

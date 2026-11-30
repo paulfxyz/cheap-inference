@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 604" role="img" aria-labelledby="t d">
+<title id="t">Tool map</title><desc id="d">The forty tools grouped by job: measure, shrink, skip, route and gate, cache and sessions, knowledge and agents.</desc>
+<style>.c{animation:in .8s ease-out both}@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} .s{font-family:Georgia,'Times New Roman',serif} @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D1814"/><stop offset="1" stop-color="#34251c"/></linearGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DA552F"/><stop offset="1" stop-color="#F2B134"/></linearGradient></defs>
+<rect width="1200" height="604" rx="22" fill="url(#bg)"/>
+<g class="c" style="animation-delay:0.00s"><rect x="30" y="24" width="365" height="250" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="50" y="58" class="m" font-size="14" fill="#DA552F" letter-spacing="2.4">MEASURE</text><text x="375" y="60" text-anchor="end" class="s" font-size="26" font-weight="700" fill="#F4EDE4" fill-opacity=".25">11</text>
+<circle cx="52" cy="85" r="4.5" fill="#F4EDE4"/><text x="66" y="90" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">tokens</text>
+<circle cx="222" cy="85" r="4.5" fill="#DA552F"/><text x="236" y="90" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">token_calibrate</text>
+<circle cx="52" cy="115" r="4.5" fill="#F4EDE4"/><text x="66" y="120" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">usage_report</text>
+<circle cx="222" cy="115" r="4.5" fill="#DA552F"/><text x="236" y="120" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">output_audit</text>
+<circle cx="52" cy="145" r="4.5" fill="#DA552F"/><text x="66" y="150" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">waste_finder</text>
+<circle cx="222" cy="145" r="4.5" fill="#F4EDE4"/><text x="236" y="150" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">budget</text>
+<circle cx="52" cy="175" r="4.5" fill="#DA552F"/><text x="66" y="180" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">schema_diet</text>
+<circle cx="222" cy="175" r="4.5" fill="#F4EDE4"/><text x="236" y="180" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">costcalc</text>
+<circle cx="52" cy="205" r="4.5" fill="#DA552F"/><text x="66" y="210" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">wiki_roi</text>
+<circle cx="222" cy="205" r="4.5" fill="#F2B134"/><text x="236" y="210" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">compress_roi</text>
+<circle cx="52" cy="235" r="4.5" fill="#F2B134"/><text x="66" y="240" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">codec_cost</text>
+<text x="50" y="258" class="m" font-size="12.5" fill="#8C8077">see where tokens and money go</text></g>
+<g class="c" style="animation-delay:0.12s"><rect x="415" y="24" width="365" height="250" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="435" y="58" class="m" font-size="14" fill="#DA552F" letter-spacing="2.4">SHRINK</text><text x="760" y="60" text-anchor="end" class="s" font-size="26" font-weight="700" fill="#F4EDE4" fill-opacity=".25">9</text>
+<circle cx="437" cy="85" r="4.5" fill="#F4EDE4"/><text x="451" y="90" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">prompt_lint</text>
+<circle cx="607" cy="85" r="4.5" fill="#F4EDE4"/><text x="621" y="90" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">compact</text>
+<circle cx="437" cy="115" r="4.5" fill="#F4EDE4"/><text x="451" y="120" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">chunker</text>
+<circle cx="607" cy="115" r="4.5" fill="#DA552F"/><text x="621" y="120" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">payload_compact</text>
+<circle cx="437" cy="145" r="4.5" fill="#DA552F"/><text x="451" y="150" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">fewshot_prune</text>
+<circle cx="607" cy="145" r="4.5" fill="#DA552F"/><text x="621" y="150" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">history_trim</text>
+<circle cx="437" cy="175" r="4.5" fill="#F2B134"/><text x="451" y="180" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">telegraph</text>
+<circle cx="607" cy="175" r="4.5" fill="#F2B134"/><text x="621" y="180" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">codebook</text>
+<circle cx="437" cy="205" r="4.5" fill="#DA552F"/><text x="451" y="210" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">topk</text>
+<text x="435" y="258" class="m" font-size="12.5" fill="#8C8077">send fewer tokens for the same job</text></g>
+<g class="c" style="animation-delay:0.24s"><rect x="800" y="24" width="365" height="250" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="820" y="58" class="m" font-size="14" fill="#DA552F" letter-spacing="2.4">SKIP</text><text x="1145" y="60" text-anchor="end" class="s" font-size="26" font-weight="700" fill="#F4EDE4" fill-opacity=".25">7</text>
+<circle cx="822" cy="85" r="4.5" fill="#F4EDE4"/><text x="836" y="90" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">dedup</text>
+<circle cx="992" cy="85" r="4.5" fill="#DA552F"/><text x="1006" y="90" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">prefilter</text>
+<circle cx="822" cy="115" r="4.5" fill="#DA552F"/><text x="836" y="120" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">response_cache</text>
+<circle cx="992" cy="115" r="4.5" fill="#DA552F"/><text x="1006" y="120" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">singleflight</text>
+<circle cx="822" cy="145" r="4.5" fill="#DA552F"/><text x="836" y="150" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">batch_pack</text>
+<circle cx="992" cy="145" r="4.5" fill="#DA552F"/><text x="1006" y="150" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">repair_plan</text>
+<circle cx="822" cy="175" r="4.5" fill="#DA552F"/><text x="836" y="180" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">edit_guard</text>
+<text x="820" y="258" class="m" font-size="12.5" fill="#8C8077">do not pay twice for the same work</text></g>
+<g class="c" style="animation-delay:0.36s"><rect x="30" y="294" width="365" height="250" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="50" y="328" class="m" font-size="14" fill="#DA552F" letter-spacing="2.4">ROUTE AND GATE</text><text x="375" y="330" text-anchor="end" class="s" font-size="26" font-weight="700" fill="#F4EDE4" fill-opacity=".25">6</text>
+<circle cx="52" cy="355" r="4.5" fill="#F4EDE4"/><text x="66" y="360" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">router</text>
+<circle cx="222" cy="355" r="4.5" fill="#F4EDE4"/><text x="236" y="360" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">ladder_log</text>
+<circle cx="52" cy="385" r="4.5" fill="#DA552F"/><text x="66" y="390" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">cascade</text>
+<circle cx="222" cy="385" r="4.5" fill="#DA552F"/><text x="236" y="390" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">lane_picker</text>
+<circle cx="52" cy="415" r="4.5" fill="#DA552F"/><text x="66" y="420" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">eval_gate</text>
+<circle cx="222" cy="415" r="4.5" fill="#DA552F"/><text x="236" y="420" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">preflight</text>
+<text x="50" y="528" class="m" font-size="12.5" fill="#8C8077">cheapest model that passes a check</text></g>
+<g class="c" style="animation-delay:0.48s"><rect x="415" y="294" width="365" height="250" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="435" y="328" class="m" font-size="14" fill="#DA552F" letter-spacing="2.4">CACHE AND SESSIONS</text><text x="760" y="330" text-anchor="end" class="s" font-size="26" font-weight="700" fill="#F4EDE4" fill-opacity=".25">4</text>
+<circle cx="437" cy="355" r="4.5" fill="#F4EDE4"/><text x="451" y="360" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">cache_sim</text>
+<circle cx="607" cy="355" r="4.5" fill="#DA552F"/><text x="621" y="360" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">cache_breakeven</text>
+<circle cx="437" cy="385" r="4.5" fill="#DA552F"/><text x="451" y="390" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">wave_plan</text>
+<circle cx="607" cy="385" r="4.5" fill="#F4EDE4"/><text x="621" y="390" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">session_budget</text>
+<text x="435" y="528" class="m" font-size="12.5" fill="#8C8077">reuse prefixes, restart at the right time</text></g>
+<g class="c" style="animation-delay:0.60s"><rect x="800" y="294" width="365" height="250" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="820" y="328" class="m" font-size="14" fill="#DA552F" letter-spacing="2.4">KNOWLEDGE AND AGENTS</text><text x="1145" y="330" text-anchor="end" class="s" font-size="26" font-weight="700" fill="#F4EDE4" fill-opacity=".25">3</text>
+<circle cx="822" cy="355" r="4.5" fill="#F4EDE4"/><text x="836" y="360" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">kb</text>
+<circle cx="992" cy="355" r="4.5" fill="#F2B134"/><text x="1006" y="360" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">opacity_audit</text>
+<circle cx="822" cy="385" r="4.5" fill="#F2B134"/><text x="836" y="390" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".9">agent_msg</text>
+<text x="820" y="528" class="m" font-size="12.5" fill="#8C8077">a checked wiki and readable agents</text></g>
+<g class="m" font-size="13" fill="#F4EDE4" fill-opacity=".8"><circle cx="40" cy="578" r="5" fill="#F4EDE4"/><text x="54" y="583">foundation (2.0)</text><circle cx="220" cy="578" r="5" fill="#DA552F"/><text x="234" y="583">added in 2.1</text><circle cx="360" cy="578" r="5" fill="#F2B134"/><text x="374" y="583">added in 2.2</text></g>
+</svg>

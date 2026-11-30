@@ -1,0 +1,131 @@
+{
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "high",
+      "area": "security",
+      "file": "tools/agent_msg.py",
+      "evidence": "parse verifies signed from/to/id strings but takes no expected recipient, channel or freshness state. An unchanged GO remains valid indefinitely. Signing direction prevents swapping fields, not accepting the record at the wrong endpoint.",
+      "fix": "Bind version, channel, sender and recipient to the verifier's context. Sign expiry and a unique ID; atomically deduplicate through expiry before acting. Authorize verbs per sender and conversation state."
+    },
+    {
+      "id": "F02",
+      "severity": "high",
+      "area": "security",
+      "file": "tools/agent_msg.py",
+      "evidence": "parse checks field count, verb and MAC, not make's body or ID policy. make permits empty bodies, unbounded IDs and CR in IDs or body interiors. explain renders fields verbatim. Non-ASCII sig raises TypeError in compare_digest, outside the ValueError handler.",
+      "fix": "Use one canonical validator on both paths: bounded ASCII IDs, nonblank bounded body, no record separators or terminal controls, exact lowercase hex tag. Bound wire bytes before splitting; escape review output."
+    },
+    {
+      "id": "F03",
+      "severity": "high",
+      "area": "telegraph",
+      "file": "tools/telegraph.py",
+      "evidence": "Level 2 turns 'Do not just log errors' into 'Do not log errors': preserving 'not' does not preserve its scope. Level 1 deletes 'you must' inside conditionals. Level 2 turns '5 mg a day' into '5 mg day' and changes Spanish 'ir a casa'.",
+      "fix": "Disable modal, scope-word and article deletion by default. Restrict rewriting to explicitly selected English prose; skip rules, conditions and quantities. Require approval of the actual diff."
+    },
+    {
+      "id": "F04",
+      "severity": "high",
+      "area": "telegraph",
+      "file": "tools/telegraph.py",
+      "evidence": "split('\\n') prevents the fenced-block branch from matching across lines. strip() destroys code indentation; whitespace substitution after reassembly changes even matched quotes and inline code, including significant spaces in literals.",
+      "fix": "Track Markdown block state, including tilde and unclosed fences and indented code. Copy protected slices exactly; normalize only explicitly editable prose. Use sys.stdout.write(out) to preserve final newline state."
+    },
+    {
+      "id": "F05",
+      "severity": "medium",
+      "area": "security",
+      "file": "tools/agent_msg.py",
+      "evidence": "One shared key authenticates any claimed sender; --key exposes secrets in argv. Library calls accept empty keys. mac[:16] is 64 bits, not 128: random online forgery probability is approximately q/2^64 for q attempts.",
+      "fix": "Use directional, scoped random keys, reject weak/missing keys, load via protected file descriptor or secret store, support rotation, rate-limit failures and use at least 128 tag bits."
+    },
+    {
+      "id": "F06",
+      "severity": "medium",
+      "area": "security",
+      "file": "tools/opacity_audit.py",
+      "evidence": "Length, alphabet, category and per-line thresholds detect patterns, not readability. Conversely _decodes accepts arbitrary decoded bytes, so legitimate identifiers can flag. One clean-line test and selected positives cannot establish FP/FN rates.",
+      "fix": "Treat hits as review signals and no-hit as unknown. Use structured fields for trusted references; evaluate labeled multilingual logs by content class and report precision, FPR and recall with denominators."
+    },
+    {
+      "id": "F07",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "workflows/compression_decision.py",
+      "evidence": "Adds telegraph and codebook savings measured independently on the original, not on a deliverable composed prompt. --legend-cached changes net_total but ROI uses unchanged net_per_request. Zero net prints LOSES; the alleged eval gate is only printed.",
+      "fix": "Compare original, each transform and their actual composition including framing. Price cache fills and hits over the request horizon before rounding. Distinguish neutral and label the workflow advisory."
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "tools/compress_roi.py",
+      "evidence": "The example's net 100 is 0.0001 currency units per request, not 100 units of money. The equality formula is sound for positive output price, but :.0f can round 1.6 up to an unsafe maximum of 2. NaN prints LOSES yet exits 0.",
+      "fix": "Divide monetary outputs by 1e6; floor integer growth limits, distinguish free output from finite break-even, validate finite prices/deltas, nonnegative prices, share in [0,1] and positive request count."
+    },
+    {
+      "id": "F09",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "tools/codebook.py",
+      "evidence": "With configurable min_len=1, a frequent long word can receive §a and a later profitable source word 'a' then replaces the suffix of generated §a: § is outside WORD. Sequential substitutions also rescan the entire file per alias.",
+      "fix": "Build an original-word→alias map first; run WORD.sub with a lookup callback once on original input. Compute marginal savings with the final alias lengths and actual serialized framing, including --write's separator."
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "area": "claims",
+      "file": "docs/18-compact-notation.md",
+      "evidence": "'Strictly worse' and 'codec_cost.py proves why' are false. Percent encoding leaves unreserved ASCII identical; gzip+base64 can shrink repetitive text even under these ratios. Character ratios do not measure tokenizer output or model comprehension.",
+      "fix": "Say 'often costlier'; measure full serialized prompts with the target tokenizer and separately test usability/decoder cost. Generate verdicts from individual rows, not an unconditional claim about encodings."
+    },
+    {
+      "id": "F11",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "tools/codec_cost.py",
+      "evidence": "--ratios accepts valid JSON of the wrong type, zero divisors and nonfinite values; table runs outside the error handler. For empty input base=1 invents a denominator and the CLI calls zero-token ties cheaper.",
+      "fix": "Validate a mapping of known names to finite positive numbers, return 2 for invalid options, compare unrounded estimates and display N/A when the baseline is zero."
+    },
+    {
+      "id": "F12",
+      "severity": "medium",
+      "area": "security",
+      "file": "tools/opacity_audit.py",
+      "evidence": "entropy repeatedly calls s.count for every distinct character, quadratic on high-diversity tokens. The CLI loads the whole file, silently replaces invalid UTF-8 and lets invalid --allow regexes raise uncaught exceptions.",
+      "fix": "Use Counter, bounded streaming records, strict decoding with explicit invalid-record diagnostics and trusted, prevalidated allow rules. Do not silently grant a clean result to undecodable logs."
+    },
+    {
+      "id": "F13",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "workflows/agent_protocol_audit.py",
+      "evidence": "Filtering blank lines before enumerate shifts evidence line numbers; empty logs pass vacuously. Scanning wire metadata together with body changes ID-soup denominators. Missing files raise rather than returning a documented status.",
+      "fix": "Enumerate physical records first, distinguish no traffic from successful verification, validate metadata structurally and score bodies separately. Return 2 on unreadable input; preserve stable rejection categories."
+    },
+    {
+      "id": "F14",
+      "severity": "medium",
+      "area": "claims",
+      "file": "docs/18-compact-notation.md",
+      "evidence": "'forced by the channel, not chosen to save money' infers exclusive motive. '1.7 times on average' lacks a defined ratio. The supplied material contains links but not source passages/tables verifying the incident timeline, signing proposal or benchmark figures.",
+      "fix": "Separate reported observations from inference; cite primary report pages for incident details, especially signing. Pin benchmark tables, model, baseline, metric, aggregation and price assumptions before treating the numbers as verified."
+    }
+  ],
+  "bypass_payloads": [],
+  "tests_to_add": [
+    "Verify recipient/channel mismatch, expired records, concurrent duplicate delivery and replay after restart; reject unauthorized but allow-listed verbs.",
+    "Exercise both signing and verification with malformed metadata, empty body, byte and character limits, non-ASCII tags and invalid UTF-8; assert documented CLI statuses and single-record escaped diagnostics.",
+    "Golden-test complete telegraph output for both levels: negation scope, 'only', conditionals, doses, multilingual text, nested Markdown, indented/fenced code, literal spaces and trailing newlines.",
+    "Codebook regression: ('longlonglongword ' * 10 + 'a ' * 8), min_len=1, plus randomized Unicode, punctuation, adjacent delimiters and more than 26 aliases; assert exact decode and serialized cost.",
+    "Calculate end-to-end ROI from actual transformed artifacts for overlapping transforms, cache hits, neutral cost, fractional break-even, zero output price, NaN and invalid counts.",
+    "Run CLIs on empty, whitespace-only, binary, oversized and missing files, unwritable --write targets, invalid regexes and invalid ratio JSON; assert no traceback. Include § input in compression_decision.",
+    "Benchmark scanner runtime and memory on long Unicode records; evaluate held-out legitimate IDs, paths, hashes, multilingual prose and labeled opaque traffic, separately for bodies and whole logs."
+  ],
+  "keep": [
+    "Exact verb allow-list, MAC coverage of all unsigned fields and constant-time comparison of well-formed tags.",
+    "Explicit legend accounting, reserved-prefix refusal and the distinction between reversible text substitution and reliable model use.",
+    "The output-growth term and cached-input weighting in net(); the short-answer scope caveat and recommendation to evaluate quality on the actual task."
+  ]
+}

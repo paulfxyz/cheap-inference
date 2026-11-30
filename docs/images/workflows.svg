@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 448" role="img" aria-labelledby="t d">
+<title id="t">Workflows</title><desc id="d">Ten workflow cards, each showing the tools it chains.</desc>
+<style>.pl{animation:pl 3s ease-in-out infinite}@keyframes pl{50%{opacity:.25}}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} .s{font-family:Georgia,'Times New Roman',serif} @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D1814"/><stop offset="1" stop-color="#34251c"/></linearGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DA552F"/><stop offset="1" stop-color="#F2B134"/></linearGradient></defs>
+<rect width="1200" height="448" rx="22" fill="url(#bg)"/>
+<rect x="24" y="24" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="40" y="58" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 01</text><text x="40" y="90" class="s" font-size="19" font-weight="700" fill="#F4EDE4">weekly_audit</text>
+<circle class="pl" cx="48" cy="120" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="62" y="124" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">usage</text>
+<circle class="pl" cx="48" cy="140" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="62" y="144" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">output</text>
+<circle class="pl" cx="48" cy="160" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="62" y="164" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">waste</text>
+<circle class="pl" cx="48" cy="180" r="4" fill="#DA552F" style="animation-delay:-1.5s"/><text x="62" y="184" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">budget</text>
+<circle class="pl" cx="48" cy="200" r="4" fill="#DA552F" style="animation-delay:-2.0s"/><text x="62" y="204" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">lint</text>
+<rect x="259" y="24" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="275" y="58" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 02</text><text x="275" y="90" class="s" font-size="19" font-weight="700" fill="#F4EDE4">safe_downgrade</text>
+<circle class="pl" cx="283" cy="120" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="297" y="124" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">eval gate</text>
+<circle class="pl" cx="283" cy="140" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="297" y="144" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">cascade</text>
+<circle class="pl" cx="283" cy="160" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="297" y="164" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">cost</text>
+<rect x="494" y="24" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="510" y="58" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 03</text><text x="510" y="90" class="s" font-size="19" font-weight="700" fill="#F4EDE4">bulk_job_planner</text>
+<circle class="pl" cx="518" cy="120" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="532" y="124" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">prefilter</text>
+<circle class="pl" cx="518" cy="140" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="532" y="144" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">pack</text>
+<circle class="pl" cx="518" cy="160" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="532" y="164" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">cost</text>
+<rect x="729" y="24" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="745" y="58" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 04</text><text x="745" y="90" class="s" font-size="19" font-weight="700" fill="#F4EDE4">session_hygiene</text>
+<circle class="pl" cx="753" cy="120" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="767" y="124" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">trim</text>
+<circle class="pl" cx="753" cy="140" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="767" y="144" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">restart maths</text>
+<rect x="964" y="24" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="980" y="58" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 05</text><text x="980" y="90" class="s" font-size="19" font-weight="700" fill="#F4EDE4">context_diet</text>
+<circle class="pl" cx="988" cy="120" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="1002" y="124" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">tokens</text>
+<circle class="pl" cx="988" cy="140" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="1002" y="144" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">schemas</text>
+<circle class="pl" cx="988" cy="160" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="1002" y="164" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">lint</text>
+<circle class="pl" cx="988" cy="180" r="4" fill="#DA552F" style="animation-delay:-1.5s"/><text x="1002" y="184" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">budget</text>
+<rect x="24" y="244" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="40" y="278" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 06</text><text x="40" y="310" class="s" font-size="19" font-weight="700" fill="#F4EDE4">long_doc_qa</text>
+<circle class="pl" cx="48" cy="340" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="62" y="344" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">chunk</text>
+<circle class="pl" cx="48" cy="360" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="62" y="364" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">BM25</text>
+<circle class="pl" cx="48" cy="380" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="62" y="384" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">estimate</text>
+<rect x="259" y="244" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="275" y="278" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 07</text><text x="275" y="310" class="s" font-size="16" font-weight="700" fill="#F4EDE4">repair_failed_fields</text>
+<circle class="pl" cx="283" cy="340" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="297" y="344" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">validate</text>
+<circle class="pl" cx="283" cy="360" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="297" y="364" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">plan</text>
+<circle class="pl" cx="283" cy="380" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="297" y="384" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">merge</text>
+<rect x="494" y="244" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="510" y="278" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 08</text><text x="510" y="310" class="s" font-size="19" font-weight="700" fill="#F4EDE4">cache_decision</text>
+<circle class="pl" cx="518" cy="340" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="532" y="344" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">tokens</text>
+<circle class="pl" cx="518" cy="360" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="532" y="364" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">break-even</text>
+<circle class="pl" cx="518" cy="380" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="532" y="384" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">waves</text>
+<rect x="729" y="244" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="745" y="278" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 09</text><text x="745" y="310" class="s" font-size="16" font-weight="700" fill="#F4EDE4">compression_decision</text>
+<circle class="pl" cx="753" cy="340" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="767" y="344" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">encodings</text>
+<circle class="pl" cx="753" cy="360" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="767" y="364" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">clip</text>
+<circle class="pl" cx="753" cy="380" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="767" y="384" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">alias</text>
+<circle class="pl" cx="753" cy="400" r="4" fill="#DA552F" style="animation-delay:-1.5s"/><text x="767" y="404" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">net</text>
+<rect x="964" y="244" width="222" height="200" rx="14" fill="#2A201A" stroke="#F4EDE4" stroke-opacity=".12"/><text x="980" y="278" class="m" font-size="12" fill="#DA552F" letter-spacing="1.6">WORKFLOW 10</text><text x="980" y="310" class="s" font-size="16" font-weight="700" fill="#F4EDE4">agent_protocol_audit</text>
+<circle class="pl" cx="988" cy="340" r="4" fill="#DA552F" style="animation-delay:-0.0s"/><text x="1002" y="344" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">verify</text>
+<circle class="pl" cx="988" cy="360" r="4" fill="#DA552F" style="animation-delay:-0.5s"/><text x="1002" y="364" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">replay</text>
+<circle class="pl" cx="988" cy="380" r="4" fill="#DA552F" style="animation-delay:-1.0s"/><text x="1002" y="384" class="m" font-size="12.5" fill="#F4EDE4" fill-opacity=".82">opacity</text>
+</svg>

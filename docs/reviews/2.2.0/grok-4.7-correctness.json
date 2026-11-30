@@ -1,0 +1,90 @@
+{
+  "findings": [
+    {
+      "id": "roi-double-count",
+      "severity": "high",
+      "area": "correctness",
+      "file": "workflows/compression_decision.py",
+      "evidence": "total_saved = telegraph (len diff//4) + max(0, codebook net_per_request). analyse() runs on the original, not clipped text, so shared spans are counted twice.",
+      "fix": "Run codebook on telegraph output, or take the better of the two, never the sum. Propagate compress_roi's losing exit code."
+    },
+    {
+      "id": "fence-line-split",
+      "severity": "high",
+      "area": "telegraph",
+      "file": "tools/telegraph.py",
+      "evidence": "telegraph() splits on newlines before PROTECTED. ```.*?``` and quotes never span lines, so fenced bodies are rewritten. Indented code is not a guard at all.",
+      "fix": "Mask multi-line fences, indented blocks, and quotes on the full text before per-line filler rules."
+    },
+    {
+      "id": "modal-article-flip",
+      "severity": "high",
+      "area": "telegraph",
+      "file": "tools/telegraph.py",
+      "evidence": "FILLERS delete 'you must/should/need to'. Level-2 ARTICLES drops 'a|an|the', so French 'a' (has) disappears. 'only' is guarded; 'just' is not. 'don’t' (U+2019) is not in PROTECTED.",
+      "fix": "Do not strip modals. Limit article drop to English and ASCII apostrophe negations including neither/nothing/nor."
+    },
+    {
+      "id": "encoding-strictly-worse",
+      "severity": "medium",
+      "area": "claims",
+      "file": "docs/18-compact-notation.md",
+      "evidence": "Chapter: 'Strictly worse. Never use encoding to save tokens' and 'codec_cost.py proves why.' table() can show gzip+base64 or a --ratios override below 1x, yet the verdict still says cryptic encodings cost more.",
+      "fix": "Say printable encodings usually tokenize worse under planning ratios. Print verdict from measured vs_plain only."
+    },
+    {
+      "id": "legend-alias-mismatch",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "tools/codebook.py",
+      "evidence": "find_candidates assigns alias before sorting by net; encode() reassigns aliases in sorted order. analyse legend is join length+1, not per-line +4. Doc example says legend 45; code yields 47 for that path.",
+      "fix": "Assign aliases once, in replacement order, and use that legend length in both net checks."
+    },
+    {
+      "id": "cache-ignored-in-decision",
+      "severity": "medium",
+      "area": "correctness",
+      "file": "workflows/compression_decision.py",
+      "evidence": "analyse() net_per_request always subtracts the full legend. --legend-cached only changes net_total, which the money section never reads.",
+      "fix": "Bill legend once when cached: use net_total/requests, and pass cached_share into compress_roi.net."
+    },
+    {
+      "id": "empty-100-percent",
+      "severity": "low",
+      "area": "correctness",
+      "file": "tools/telegraph.py",
+      "evidence": "before=len//4 is 0 for short or empty input; pct = 100 - round(100*after/max(1,before)) prints '100% fewer' when nothing changed.",
+      "fix": "If before==0, print 0% and skip the percentage."
+    }
+  ],
+  "bypass_payloads": [
+    {
+      "target": "tools/telegraph.py",
+      "payload": "```\nPlease note that you must never rm -rf /\n```",
+      "why": "Fence markers are on other lines, so the body is squeezed and 'you must' is deleted inside code."
+    },
+    {
+      "target": "tools/telegraph.py",
+      "payload": "    return the only value if the flag is set",
+      "why": "Indented code is unprotected; level 2 drops articles and can change the instruction text."
+    },
+    {
+      "target": "tools/telegraph.py",
+      "payload": "Il a les droits. Don’t ship.",
+      "why": "ASCII article rule deletes French 'a'; curly apostrophe negation is not in the guard list."
+    }
+  ],
+  "tests_to_add": [
+    "Multi-line ``` fence and 4-space code block round-trip unchanged at level 2.",
+    "'you must not X' keeps the modal; French 'il a' unchanged; U+2019 don’t kept.",
+    "compression_decision does not add telegraph savings to codebook savings on the same spans.",
+    "codec_cost verdict does not claim cryptic encodings cost more when gzip+base64 vs_plain < 1.",
+    "codebook legend_chars matches legend_text and alias ids after sort; cached legend billed once in the workflow."
+  ],
+  "keep": [
+    "compress_roi break-even 300/5=60 and exit 1 when net < 0.",
+    "Negation and 'only' tokens are in PROTECTED and covered by tests.",
+    "codebook refuses if § is already present.",
+    "Chapter already caveats CAVEWOMAN scope and that telegraph savings are not a fixed percent."
+  ]
+}

@@ -91,3 +91,65 @@ The reviewers proposed 39 techniques. Many overlapped. The merged set that becam
 | Repair failed fields, not whole records (GPT) | `repair_plan.py` |
 | Lane and flex-tier picker (Grok) | `lane_picker.py` |
 | Retry pre-flight checks (Grok) | `preflight.py` |
+
+---
+
+# 15.8 Second review: the 2.2.0 additions (version 2.2.1)
+
+After 2.2.0 added the compact-notation chapter, six tools and two workflows, the new material was audited again, this time adversarially: find bugs, break the security claims, and challenge every sentence in chapter 18. Version 2.2.1 is the result.
+
+## 15.8.1 Method
+
+| | |
+| --- | --- |
+| **Input** | Chapter 18, `telegraph.py`, `codebook.py`, `compress_roi.py`, `codec_cost.py`, `opacity_audit.py`, `agent_msg.py`, both new workflows and their tests (about 12,000 tokens) |
+| **Models that returned an answer** | `openai/gpt-6.2-astra`, `google/gemini-4-neon`, `x-ai/grok-4.7` |
+| **Claude Fable 5.2** | Asked six ways and never returned a usable answer. It was sent the full material, then two halves, with low and minimal reasoning settings and caps from 6,000 to 16,000 tokens. Every attempt either lost the connection after about five minutes or spent the whole output budget on reasoning (which cannot be disabled on this endpoint) and returned an empty message. We report that rather than count it. Grok 4.7 took its place as the third completed audit |
+| **Output** | JSON findings with evidence and a fix, concrete bypass payloads, and tests to add. Stored in [`docs/reviews/2.2.0/`](reviews/2.2.0/) with [the prompt](reviews/2.2.0/prompt.md) |
+| **Verification** | Every finding was checked against the code before acting. Several were reproduced by hand first (for example the multi-line code fence and the `min_len=1` alias collision) |
+
+Grok 4.7 received the material in two halves (security; correctness and claims) because its first full-size attempt would have exceeded its output cap.
+
+| Model | Findings | Bypass payloads |
+| --- | :-: | :-: |
+| gpt-6.2-astra | 14 | 0 |
+| gemini-4-neon | 14 | 5 |
+| grok-4.7 | 14 (7 + 7) | 6 |
+
+## 15.8.2 What all three agreed on, and what changed
+
+| Finding | Models | Fix in 2.2.1 |
+| --- | :-: | --- |
+| `agent_msg.parse` accepted any correctly signed line: the readability scan, the length limit and the field checks ran only when a line was made | 3 of 3 | One shared validator is used by both `make` and `parse`; every field is checked, not only the body; control characters and carriage returns are rejected |
+| No freshness or replay protection: a captured line verified forever | 3 of 3 | The timestamp is signed; `max_age` rejects stale and future-dated lines; `ReplayGuard` rejects a second delivery (optionally persisted to a file); `expect_to` binds a line to its recipient |
+| 64-bit tag, key on the command line, empty keys accepted | 3 of 3 | 128-bit tag, key from a key file or the environment (`--key` kept for tests only), minimum key length, exact lowercase-hex tag format (a non-ASCII tag used to raise an unhandled error) |
+| `telegraph.py` rewrote multi-line code fences, stripped indentation, and flipped meaning ("Do not just log errors", "a few", "5 mg a day", modals inside conditions) | 3 of 3 | Fence state is tracked across lines (backtick, tilde, unclosed); indented code is verbatim; only "the" is dropped; lines with a negation, "only" or a condition skip level 2 and keep modals; non-English lines pass through; curly-apostrophe negations are protected |
+| `compression_decision.py` added two savings measured separately on the same text, ignored `--legend-cached`, crashed when the text contained the alias prefix | 3 of 3 | Aliases are computed on the clipped text, the cached legend is billed once, errors exit 2, the report says it is advisory |
+| "Proves why" and "strictly worse" over-claimed what `codec_cost.py` can show | 3 of 3 | Chapter reworded; the verdict is generated from the rows under the stated ratios and says to re-check with your tokenizer |
+| `codebook.py` could assign an alias before sorting, then reassign it; a tiny `min_len` could corrupt an alias | 3 of 3 | Aliases are assigned once, in final order, and applied in a single pass over the original text |
+| `opacity_audit.py` could be bypassed by chunking base64, spaced hex bytes, separated percent-escapes, variation selectors, a Braille blank, Unicode spaces and HTML numeric references | 2 of 3, plus a caveat from the third that thresholds measure patterns, not readability | New flags: `chunked`, `hexbytes`, `escapes` (percent and HTML), a wider `hidden` set, Unicode spaces treated as spaces. Plain-language caveat added: no flag means nothing obvious was found, not that the text is safe |
+| Missing tests for the workflows and for edge input (empty, binary, Unicode, bad options) | 3 of 3 | 39 new tests for these cases and for each bypass payload |
+
+## 15.8.3 Found by one model, verified, and fixed
+
+- A pure-letter CamelCase identifier such as `ProductionDatabaseMigrationService` decoded as valid base64 and was flagged (Gemini). Pure-letter runs now need high entropy to count.
+- `compress_roi.py` printed `100` as the net saving of a request that really saves 0.0001 currency units, because prices are per million tokens; and `:.0f` could round a 1.6-token limit up to 2 (GPT). Amounts are now divided by one million and the break-even is floored. Invalid or non-finite input exits 2.
+- `codec_cost.py` accepted zero ratios, wrong types and empty files without a clean error (GPT, Gemini). All exit 2.
+- The entropy function was quadratic on long high-diversity tokens (GPT). It now counts characters in one pass, and a test bounds the runtime.
+- `agent_protocol_audit.py` shifted reported line numbers by dropping blank lines first, treated an empty log as a silent success, and crashed on a missing file (GPT). Physical line numbers are kept, an empty log reports NO TRAFFIC, and a missing file or key exits 2.
+- ASCII French "a" (has) would have been removed by an article rule (Grok). Only "the" is dropped now.
+- The `100% fewer` message on empty input (Gemini, Grok) is fixed.
+
+## 15.8.4 Declined, partly accepted, or left as documented limits
+
+- **Per-sender verb authorisation** (GPT). Documented as the integrator's job: the signature proves origin, not permission. Not implemented, because the right policy depends on the deployment.
+- **Full-length HMAC compare** (Grok). Declined in favour of a 128-bit tag: the forgery bound is already far beyond any practical online attack for a message channel, and a shorter tag keeps lines compact.
+- **Measured false-positive and false-negative rates for `opacity_audit.py`** (GPT). Not measured. The docstring and chapter now say so explicitly instead of implying a rate.
+- **Disabling all filler deletion by default in `telegraph.py`** (GPT). Partly accepted: modals are kept on risky lines and quantities are protected, but plain filler such as "please note that" is still removed at level 1. A reviewer must read the diff either way.
+- **Cross-process atomic replay protection** (GPT). The file-backed guard appends a line and is not safe against two processes racing. Use a real queue or a database if that matters.
+- **A message version and channel field in the signed record** (GPT). Not added; recipient binding covers the most common confusion. Worth adding if your protocol evolves.
+- **Primary-source verification of the incident timeline and benchmark tables** (GPT). Partly done: the signing proposal is now marked as reported by a secondary source and not confirmed in the primary reports, and the benchmark figures are attributed to the sources' own pages. Re-read them before quoting.
+
+## 15.8.5 What this shows
+
+The new tools shipped with confident documentation and a thin test suite. Three independent reviewers converged on most of the same problems, which is the best argument for asking more than one. Where they disagreed, the disagreement was informative: only one noticed the base64 false positive on CamelCase names, only one noticed ASCII French. The tests went from 112 to 151, and the changes above each have at least one test that fails on the old behaviour.

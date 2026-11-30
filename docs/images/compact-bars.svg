@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 392" role="img" aria-labelledby="t d">
+<title id="t">Encoding cost</title><desc id="d">Bars compare estimated token cost of encodings against plain text; base64 and hex cost several times more.</desc>
+<style>.bb{transform-origin:left;animation:g 4s ease-out infinite}@keyframes g{0%{transform:scaleX(0)}45%,100%{transform:scaleX(1)}}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} .s{font-family:Georgia,'Times New Roman',serif} @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D1814"/><stop offset="1" stop-color="#34251c"/></linearGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DA552F"/><stop offset="1" stop-color="#F2B134"/></linearGradient></defs>
+<rect width="1200" height="392" rx="22" fill="url(#bg)"/>
+<text x="40" y="46" class="s" font-size="26" font-weight="700" fill="#F4EDE4">Cryptic is not cheaper</text>
+<text x="40" y="72" class="m" font-size="13" fill="#8C8077">estimated tokens relative to plain text, for docs/01-why-context-costs.md. Ratios are stated planning assumptions.</text>
+<text x="40" y="122" class="m" font-size="15" fill="#F4EDE4">plain</text><g class="bb" style="animation-delay:0.00s"><rect x="210" y="100" width="190" height="28" rx="7" fill="#F4EDE4"/></g><text x="406" y="121" class="m" font-size="15" fill="#F4EDE4">1.00x</text>
+<text x="40" y="164" class="m" font-size="15" fill="#F4EDE4">telegraphic</text><g class="bb" style="animation-delay:0.12s"><rect x="210" y="142" width="190" height="28" rx="7" fill="#F2B134"/></g><text x="406" y="163" class="m" font-size="15" fill="#F4EDE4">1.00x</text>
+<text x="40" y="206" class="m" font-size="15" fill="#F4EDE4">gzip+base64</text><g class="bb" style="animation-delay:0.24s"><rect x="210" y="184" width="309" height="28" rx="7" fill="#DA552F"/></g><text x="525" y="205" class="m" font-size="15" fill="#F4EDE4">1.63x</text>
+<text x="40" y="248" class="m" font-size="15" fill="#F4EDE4">percent</text><g class="bb" style="animation-delay:0.36s"><rect x="210" y="226" width="555" height="28" rx="7" fill="#DA552F"/></g><text x="771" y="247" class="m" font-size="15" fill="#F4EDE4">2.92x</text>
+<text x="40" y="290" class="m" font-size="15" fill="#F4EDE4">base64</text><g class="bb" style="animation-delay:0.48s"><rect x="210" y="268" width="634" height="28" rx="7" fill="#DA552F"/></g><text x="850" y="289" class="m" font-size="15" fill="#F4EDE4">3.33x</text>
+<text x="40" y="332" class="m" font-size="15" fill="#F4EDE4">hex</text><g class="bb" style="animation-delay:0.60s"><rect x="210" y="310" width="844" height="28" rx="7" fill="#DA552F"/></g><text x="1060" y="331" class="m" font-size="15" fill="#F4EDE4">4.44x</text>
+<line x1="400" x2="400" y1="92" y2="354" stroke="#F4EDE4" stroke-opacity=".4" stroke-dasharray="4 5"/><text x="406" y="372" class="m" font-size="12" fill="#8C8077">1.00x = plain text</text>
+</svg>

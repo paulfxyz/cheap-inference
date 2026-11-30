@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-labelledby="t d">
+<title id="t">Terminal</title><desc id="d">Three commands: a prompt lint, a net-cost check and the test suite.</desc>
+<style>.ln{opacity:1;animation:show 12s steps(1) infinite}@keyframes show{0%{opacity:0}var(--p){opacity:1}100%{opacity:1}}.cur{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} .s{font-family:Georgia,'Times New Roman',serif} @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D1814"/><stop offset="1" stop-color="#34251c"/></linearGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DA552F"/><stop offset="1" stop-color="#F2B134"/></linearGradient></defs>
+<rect width="1200" height="340" rx="22" fill="url(#bg)"/>
+<rect x="30" y="24" width="1140" height="292" rx="14" fill="#120e0b" stroke="#F4EDE4" stroke-opacity=".15"/>
+<circle cx="60" cy="48" r="7" fill="#ff5f56"/><circle cx="84" cy="48" r="7" fill="#ffbd2e"/><circle cx="108" cy="48" r="7" fill="#27c93f"/>
+<text x="600" y="53" text-anchor="middle" class="m" font-size="13" fill="#8C8077">cheap-inference</text>
+<text class="ln m" x="56" y="92" font-size="16" fill="#F4EDE4" style="--p:4%">$ python tools/prompt_lint.py examples/bad-prompt.md</text>
+<text class="ln m" x="56" y="122" font-size="16" fill="#DA552F" style="--p:15%">prompt_lint: 6 finding(s) in 1 file(s)</text>
+<text class="ln m" x="56" y="152" font-size="16" fill="#F4EDE4" style="--p:26%">$ python tools/compress_roi.py --saved-input 300 --output-delta 40 \</text>
+<text class="ln m" x="56" y="182" font-size="16" fill="#F4EDE4" style="--p:37%">      --in-price 1 --out-price 5</text>
+<text class="ln m" x="56" y="212" font-size="16" fill="#DA552F" style="--p:48%">net per request: 0.000100 (saves)   break-even: output may grow by at most 60 tokens</text>
+<text class="ln m" x="56" y="242" font-size="16" fill="#F4EDE4" style="--p:59%">$ python -m unittest discover -s tests</text>
+<text class="ln m" x="56" y="272" font-size="16" fill="#DA552F" style="--p:70%">Ran 151 tests   OK</text>
+<rect class="cur" x="56" y="288" width="10" height="18" fill="#DA552F"/>
+</svg>

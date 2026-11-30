@@ -25,11 +25,19 @@ WHAT IT NEVER TOUCHES (the guards)
   * numbers and anything containing a digit
   * negations: not, no, never, cannot, don't, won't ... (dropping one flips a rule)
   * lines starting with '#' or '|' (headings and tables) are only whitespace-trimmed
+  * fenced code (``` or ~~~, across many lines) and indented code (4 spaces or a tab) are copied
+    byte for byte; indentation is kept everywhere
+  * lines that contain non-English letters are passed through (the rules are English only)
+  * on lines with a negation, "only" or a condition (if/when/unless/whether), the riskier
+    level-2 deletions are skipped, and "you must/should" is kept: removing a modal inside a
+    condition, or "just" after "not", changes the rule ("Do not just log errors")
+  * "a/an" are never dropped (they carry quantity: "5 mg a day", "a few", "a little")
 
 LEVELS
 ------
   1  remove filler phrases ("please note that", "in order to" -> "to", "basically" ...)
-  2  level 1 + drop articles (a, an, the) and a few empty auxiliaries (just, really)
+  2  level 1 + drop "the" and a few empty words (just, really), only on lines without a
+     negation, "only" or a condition
 
 WORKED EXAMPLE
 --------------
@@ -57,7 +65,10 @@ FILLERS = [
     (r"\bkindly\s+", ""),
 ]
 # Level 2 extras: words that rarely carry a rule. Negations are NOT in this list on purpose.
-ARTICLES = re.compile(r"\b(a|an|the)\s+", re.IGNORECASE)
+# Only "the" is dropped: "a/an" carry quantity ("a day", "a few") so they stay.
+ARTICLES = re.compile(r"\bthe\s+", re.IGNORECASE)
+RISKY_LINE = re.compile(r"\b(not|no|never|cannot|nor|neither|nothing|none|only|unless|if|when|whether|except|without)\b|n['\u2019]t\b", re.IGNORECASE)
+MODALS = {r"you should\s+", r"you must\s+", r"you need to\s+", r"make sure (that )?you\s+", r"make sure to\s+"}
 EMPTY = re.compile(r"\b(just|really|very|simply|actually)\s+", re.IGNORECASE)
 
 # A "protected" span is copied through untouched. Order matters: fenced code first.
@@ -67,16 +78,19 @@ PROTECTED = re.compile(
     r"|\"[^\"\n]*\""                 # double-quoted string
     r"|https?://\S+"                 # URL
     r"|\b\w*\d\w*\b"                 # any word containing a digit
-    r"|\b(?:not|no|never|cannot|can't|don't|doesn't|won't|isn't|aren't|without|only|unless)\b)",
+    r"|\b\w+n['\u2019]t\b|\b(?:not|no|never|cannot|nor|neither|nothing|none|without|only|unless)\b)",
     re.IGNORECASE | re.DOTALL,
 )
 
 
-def _squeeze(segment: str, level: int) -> str:
-    """Apply the filler/article rules to ONE unprotected stretch of text."""
+def _squeeze(segment: str, level: int, risky: bool = False) -> str:
+    """Apply the filler/article rules to ONE unprotected stretch of text.
+    `risky` = the whole line holds a negation or condition: keep modals and skip level 2."""
     for pat, rep in FILLERS:
+        if risky and pat in MODALS:
+            continue
         segment = re.sub(pat, rep, segment, flags=re.IGNORECASE)
-    if level >= 2:
+    if level >= 2 and not risky:
         segment = ARTICLES.sub("", segment)
         segment = EMPTY.sub("", segment)
     return segment
@@ -85,19 +99,33 @@ def _squeeze(segment: str, level: int) -> str:
 def telegraph(text: str, level: int = 1) -> str:
     """Return `text` in telegraphic style. Protected spans pass through unchanged."""
     out_lines = []
+    fence = None                                   # the fence marker ("```" or "~~~") while inside one
     for line in text.split("\n"):
-        # Headings and table rows keep their shape: only trim trailing spaces.
-        if line.lstrip().startswith(("#", "|")):
-            out_lines.append(line.rstrip())
+        stripped = line.lstrip()
+        marker = stripped[:3]
+        if fence:                                  # inside fenced code: copy verbatim
+            out_lines.append(line)
+            if marker == fence:
+                fence = None
             continue
+        if marker in ("```", "~~~"):               # opening fence (an unclosed fence protects the rest)
+            fence = marker
+            out_lines.append(line)
+            continue
+        if line.startswith(("    ", "\t")):          # indented code block / nested list: verbatim
+            out_lines.append(line)
+            continue
+        if stripped.startswith(("#", "|")) or any(ord(c) > 127 and c.isalpha() for c in line):
+            out_lines.append(line.rstrip())        # headings, tables, non-English: do not rewrite
+            continue
+        risky = bool(RISKY_LINE.search(line))
         pieces, pos = [], 0
         for m in PROTECTED.finditer(line):
-            pieces.append(_squeeze(line[pos:m.start()], level))   # text before the guard
-            pieces.append(m.group(0))                              # the guarded span, verbatim
+            pieces.append(_squeeze(line[pos:m.start()], level, risky))   # text before the guard
+            pieces.append(m.group(0))                                      # the guarded span, verbatim
             pos = m.end()
-        pieces.append(_squeeze(line[pos:], level))
-        new = re.sub(r"[ \t]{2,}", " ", "".join(pieces)).strip()
-        out_lines.append(new)
+        pieces.append(_squeeze(line[pos:], level, risky))
+        out_lines.append(re.sub(r"(?<=\S)[ \t]{2,}", " ", "".join(pieces)).rstrip())
     return "\n".join(out_lines)
 
 
@@ -112,9 +140,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"telegraph: {e}", file=sys.stderr)
         return 2
     out = telegraph(src, a.level)
-    print(out)
+    sys.stdout.write(out)                          # no extra newline: keep the file's own ending
     before, after = len(src) // 4, len(out) // 4
-    pct = 100 - round(100 * after / max(1, before))
+    pct = 0 if before == 0 else 100 - round(100 * after / before)
     print(f"# telegraph: ~{before} -> ~{after} tokens ({pct}% fewer, estimate). Gate this change with eval_gate.py.", file=sys.stderr)
     return 0
 

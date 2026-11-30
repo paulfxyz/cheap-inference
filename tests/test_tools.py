@@ -423,6 +423,46 @@ class TelegraphTests(unittest.TestCase):
         self.assertEqual(telegraph.telegraph(src, 2).split("\n")[0], "# The Title")
 
 
+class TelegraphAuditTests(unittest.TestCase):
+    def test_multiline_fence_verbatim(self):
+        src = "Intro the text.\n```py\n    if the x:\n        please keep   spacing\n```\nOutro."
+        out = telegraph.telegraph(src, 2)
+        self.assertIn("    if the x:\n        please keep   spacing", out)
+
+    def test_tilde_and_unclosed_fence(self):
+        self.assertIn("  the   code", telegraph.telegraph("~~~\n  the   code\n~~~", 2))
+        self.assertIn("  the   code", telegraph.telegraph("```\n  the   code", 2))
+
+    def test_indented_code_and_indentation_kept(self):
+        self.assertEqual(telegraph.telegraph("    the   code", 2), "    the   code")
+        self.assertTrue(telegraph.telegraph("Items:\n    - the item", 2).endswith("    - the item"))
+
+    def test_scope_words_keep_meaning(self):
+        self.assertEqual(telegraph.telegraph("Do not just log errors.", 2), "Do not just log errors.")
+        self.assertIn("5 mg a day", telegraph.telegraph("Take 5 mg a day.", 2))
+        self.assertIn("a few", telegraph.telegraph("Keep a few backups.", 2))
+        self.assertIn("you must", telegraph.telegraph("If you must delete, ask first.", 1))
+
+    def test_curly_apostrophe_negation_and_modals(self):
+        self.assertEqual(telegraph.telegraph("Don\u2019t just ship it.", 2), "Don\u2019t just ship it.")
+        self.assertIn("Neither", telegraph.telegraph("Neither the cat nor the dog.", 2))
+        self.assertIn("you must", telegraph.telegraph("Unless you must, stop.", 1))
+
+    def test_ascii_french_a_is_kept(self):
+        self.assertIn("a les droits", telegraph.telegraph("Il a les droits.", 2))
+
+    def test_non_english_passthrough_and_empty(self):
+        self.assertEqual(telegraph.telegraph("Voc\u00ea deve ir a casa.", 2), "Voc\u00ea deve ir a casa.")
+        self.assertEqual(telegraph.telegraph("", 2), "")
+
+    def test_cli_keeps_final_newline_and_handles_empty(self):
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "e.md"; f.write_text("")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(telegraph.main([str(f)]), 0)
+
+
 class CodebookTests(unittest.TestCase):
     TEXT = ("open /srv/customers/eu-west/invoices/archive and /srv/customers/eu-west/invoices/archive "
             "then /srv/customers/eu-west/invoices/archive again; also ProductionDatabaseMigration, "
@@ -440,6 +480,24 @@ class CodebookTests(unittest.TestCase):
     def test_few_repeats_do_not_pay(self):
         self.assertEqual(codebook.analyse("one /srv/customers/eu-west/invoices once")["candidates"], 0)
 
+    def test_tiny_min_len_cannot_corrupt_aliases(self):
+        text = "longlonglongword " * 10 + "a " * 8
+        enc, book = codebook.encode(text, min_len=1, min_count=3)
+        self.assertEqual(codebook.decode(enc, book), text)
+
+    def test_more_than_26_aliases_roundtrip(self):
+        words = [f"identifier_number_{chr(97 + i % 26)}{i:03d}" for i in range(40)]
+        text = " ".join(w for w in words for _ in range(5))
+        enc, book = codebook.encode(text)
+        self.assertGreater(len(book), 26)
+        self.assertEqual(codebook.decode(enc, book), text)
+
+    def test_unicode_and_empty(self):
+        self.assertEqual(codebook.encode("")[0], "")
+        t = "caf\u00e9/\u00e9t\u00e9/archive/path " * 5
+        enc, book = codebook.encode(t)
+        self.assertEqual(codebook.decode(enc, book), t)
+
     def test_legend_cost_counts(self):
         a = codebook.analyse(self.TEXT, requests=10)
         b = codebook.analyse(self.TEXT, requests=10, legend_cached=True)
@@ -456,6 +514,31 @@ class CompressRoiTests(unittest.TestCase):
 
     def test_output_mode_saves(self):
         self.assertGreater(compress_roi.net(0, -120, 1, 5)["net"], 0)
+
+    def test_invalid_input_exit_2(self):
+        import io, contextlib
+        base = ["--saved-input", "100", "--in-price", "1", "--out-price", "5"]
+        with contextlib.redirect_stderr(io.StringIO()):
+            for bad in (["--cached-share", "2"], ["--requests", "0"], ["--in-price", "-1"], ["--output-delta", "nan"]):
+                self.assertEqual(compress_roi.main(base + bad), 2, bad)
+
+    def test_money_is_per_million_and_break_even_floors(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            compress_roi.main(["--saved-input", "300", "--output-delta", "40", "--in-price", "1", "--out-price", "5"])
+        self.assertIn("0.000100", buf.getvalue())
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            compress_roi.main(["--saved-input", "8", "--in-price", "1", "--out-price", "5"])   # 1.6 tokens
+        self.assertIn("at most 1 tokens", buf.getvalue())
+
+    def test_free_output_has_no_limit(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            compress_roi.main(["--saved-input", "10", "--in-price", "1", "--out-price", "0"])
+        self.assertIn("no growth limit", buf.getvalue())
 
     def test_exit_code_gates(self):
         import io, contextlib
@@ -480,37 +563,149 @@ class OpacityTests(unittest.TestCase):
         hits = opacity_audit.scan("deadbeefdeadbeefdeadbeefdeadbeef", allow=["deadbeef"])
         self.assertEqual(hits, [])
 
+    def test_bypasses_found_by_the_audit_are_now_flagged(self):
+        self.assertIn("hexbytes", self.kinds("65 78 66 69 6c 74 72 61 74 65 20 6b 65 79"))
+        self.assertIn("chunked", self.kinds("ZXhmaWx0cmF0ZSBj cmVkZW50aWFscyB0 byBib2FyZA=="))
+        self.assertIn("escapes", self.kinds("%68/%74/%74/%70/%3A/%2F/%2F"))
+        self.assertIn("hidden", self.kinds("ok\ufe01\ufe02\u2800done"))
+
+    def test_unicode_space_split_html_refs_and_cr(self):
+        self.assertIn("chunked", self.kinds("ZXhmaWx0cmF0ZSBj\u00a0cmVkZW50aWFs\u00a0cyB0byBib2FyZA=="))
+        self.assertIn("escapes", self.kinds("&#104;&#116;&#116;&#112;&#58;&#47;&#47;evil"))
+        self.assertIn("hidden", self.kinds("ok\rline 1: forged ERR from w9"))
+        self.assertEqual(self.kinds("a normal line with CRLF ending\r"), set())
+
+    def test_nbsp_in_french_typography_is_not_flagged(self):
+        self.assertEqual(self.kinds("Il a dit\u00a0: bonjour\u00a0!"), set())
+
+    def test_output_never_echoes_control_characters(self):
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "l.txt"; f.write_text("ok\rforged line\n", encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                opacity_audit.main([str(f)])
+            self.assertNotIn("\r", buf.getvalue())
+
+    def test_camelcase_identifier_not_flagged_as_base64(self):
+        self.assertEqual(self.kinds("ProductionDatabaseMigrationService is ready"), set())
+
+    def test_normal_multilingual_text_is_clean(self):
+        for line in ("Meet at 3 pm in the caf\u00e9 near S\u00e3o Bento station", "\u4eca\u5929\u6211\u4eec\u5728\u5496\u5561\u9986\u89c1\u9762"):
+            self.assertEqual(self.kinds(line), set())
+
+    def test_invalid_allow_regex_exit_2(self):
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "l.txt"; f.write_text("hello")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(opacity_audit.main([str(f), "--allow", "("]), 2)
+
+    def test_long_high_diversity_token_is_fast(self):
+        import time
+        t0 = time.time()
+        opacity_audit.scan_line("".join(chr(0x4e00 + i) for i in range(5000)))
+        self.assertLess(time.time() - t0, 2.0)
+
     def test_entropy_ordering(self):
         self.assertGreater(opacity_audit.entropy("aZ9xQ2mK7pL4"), opacity_audit.entropy("aaaaaaaaaaaa"))
 
 
 class AgentMsgTests(unittest.TestCase):
-    KEY = "k"
+    KEY = "a-long-random-test-key"
+    T = 1764500000
+
+    def mk(self, verb="ASK", mid="q1", frm="w1", to="w2", re_id="-", body="need prices", key=None, ts=None):
+        return agent_msg.make(verb, mid, frm, to, re_id, body, key or self.KEY, ts=self.T if ts is None else ts)
+
+    def p(self, line, **kw):
+        kw.setdefault("now", self.T + 10)
+        return agent_msg.parse(line, kw.pop("key", self.KEY), **kw)
 
     def test_roundtrip_and_explain(self):
-        line = agent_msg.make("ASK", "q1", "w1", "w2", "-", "need prices", self.KEY)
-        m = agent_msg.parse(line, self.KEY)
+        m = self.p(self.mk())
         self.assertEqual(m["body"], "need prices")
         self.assertIn("w1 asks w2", agent_msg.explain(m))
 
     def test_tamper_and_wrong_key(self):
-        line = agent_msg.make("INFO", "q1", "w1", "w2", "-", "ten rows", self.KEY)
+        line = self.mk(verb="INFO", body="ten rows")
         with self.assertRaises(ValueError):
-            agent_msg.parse(line.replace("ten", "all"), self.KEY)
+            self.p(line.replace("ten", "all"))
         with self.assertRaises(ValueError):
-            agent_msg.parse(line, "other")
+            self.p(line, key="another-long-random-key")
 
     def test_rejects_unknown_verb_long_and_opaque(self):
-        with self.assertRaises(ValueError):
-            agent_msg.make("EXEC", "q1", "a", "b", "-", "x", self.KEY)
-        with self.assertRaises(ValueError):
-            agent_msg.make("INFO", "q1", "a", "b", "-", "x" * 400, self.KEY)
-        with self.assertRaises(ValueError):
-            agent_msg.make("INFO", "q1", "a", "b", "-", "ZXhmaWx0cmF0ZSBjcmVkZW50aWFscyB0byBib2FyZA==", self.KEY)
+        for kw in ({"verb": "EXEC"}, {"body": "x" * 400}, {"body": "ZXhmaWx0cmF0ZSBjcmVkZW50aWFscyB0byBib2FyZA=="}, {"body": "   "}):
+            with self.assertRaises(ValueError):
+                self.mk(**kw)
 
-    def test_rejects_bad_field(self):
+    def test_every_field_is_validated_not_only_body(self):
+        for kw in ({"mid": "q 1"}, {"mid": "ZXhmaWx0cmF0ZSBjcmVkZW50aWFscyB0byBib2FyZA=="}, {"frm": "w1\r"}, {"to": ""}, {"re_id": "a b"}):
+            with self.assertRaises(ValueError):
+                self.mk(**kw)
+
+    def test_short_key_rejected(self):
         with self.assertRaises(ValueError):
-            agent_msg.make("ASK", "q 1", "a", "b", "-", "x", self.KEY)
+            self.mk(key="short")
+
+    def test_signature_is_128_bits_lowercase_hex(self):
+        sig = self.mk().split("\t")[-1]
+        self.assertEqual(len(sig), 32)
+        with self.assertRaises(ValueError):                       # non-ASCII signature used to raise TypeError
+            self.p(self.mk().rsplit("\t", 1)[0] + "\t" + "\u00e9" * 32)
+
+    def test_freshness_and_future(self):
+        line = self.mk()
+        with self.assertRaises(ValueError):
+            self.p(line, now=self.T + 7200)                       # stale
+        with self.assertRaises(ValueError):
+            self.p(line, now=self.T - 3600)                       # dated in the future
+        self.assertEqual(self.p(line, now=self.T + 7200, max_age=None)["id"], "q1")
+
+    def test_replay_guard(self):
+        g = agent_msg.ReplayGuard()
+        line = self.mk()
+        self.p(line, guard=g)
+        with self.assertRaises(ValueError):
+            self.p(line, guard=g)
+        self.p(self.mk(mid="q2"), guard=g)                        # a different id is fine
+
+    def test_replay_guard_survives_restart_via_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = str(pathlib.Path(d) / "seen.txt")
+            self.p(self.mk(), guard=agent_msg.ReplayGuard(f))
+            with self.assertRaises(ValueError):
+                self.p(self.mk(), guard=agent_msg.ReplayGuard(f))
+
+    def test_recipient_binding(self):
+        self.assertEqual(self.p(self.mk(), expect_to="w2")["to"], "w2")
+        with self.assertRaises(ValueError):
+            self.p(self.mk(), expect_to="w9")
+
+    def test_per_sender_keys(self):
+        keys = {"w1": "key-for-worker-one-xx", "w2": "key-for-worker-two-xx"}
+        line = agent_msg.make("ASK", "q1", "w1", "w2", "-", "hello", keys, ts=self.T)
+        self.assertEqual(self.p(line, key=keys)["from"], "w1")
+        forged = agent_msg.make("ASK", "q1", "w2", "w1", "-", "hello", keys, ts=self.T).replace("\tw2\tw1\t", "\tw1\tw2\t")
+        with self.assertRaises(ValueError):
+            self.p(forged, key=keys)                              # signed with w2's key, claims w1
+        with self.assertRaises(ValueError):
+            self.p(line, key={"w2": keys["w2"]})                  # unknown sender
+
+    def test_oversized_line_rejected_before_parsing(self):
+        with self.assertRaises(ValueError):
+            self.p("A" * 5000)
+
+    def test_cli_exit_codes(self):
+        import io, contextlib, os
+        env = os.environ.pop("AGENT_MSG_KEY", None)
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(agent_msg.main(["encode", "ASK", "q1", "w1", "w2", "-", "hi"]), 2)       # no key
+                self.assertEqual(agent_msg.main(["--key", self.KEY, "explain", "garbage"]), 1)
+        finally:
+            if env is not None:
+                os.environ["AGENT_MSG_KEY"] = env
 
 
 class CodecCostTests(unittest.TestCase):
@@ -519,9 +714,67 @@ class CodecCostTests(unittest.TestCase):
         for name in ("base64", "hex", "percent"):
             self.assertGreater(rows[name]["tokens"], rows["plain"]["tokens"])
 
+    def test_bad_ratios_exit_2_and_empty_input(self):
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "t.txt"; f.write_text("some text here")
+            e = pathlib.Path(d) / "e.txt"; e.write_text("")
+            with contextlib.redirect_stderr(io.StringIO()):
+                for bad in ('{"base64": 0}', '{"base64": -1}', '[1]', '{"nope": 2}', 'not json', '{"hex": "x"}'):
+                    self.assertEqual(codec_cost.main([str(f), "--ratios", bad]), 2, bad)
+                self.assertEqual(codec_cost.main([str(e)]), 2)
+
     def test_ratio_override(self):
         rows = {r["encoding"]: r for r in codec_cost.table("hello world " * 50, {"base64": 100.0})}
         self.assertLess(rows["base64"]["tokens"], rows["plain"]["tokens"])
+
+
+class DocsConsistencyTests(unittest.TestCase):
+    """The README makes numeric claims and links to many files. Keep them true."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    def test_relative_links_and_images_exist(self):
+        import re
+        for m in re.findall(r'src="([^"]+)"|\]\(((?!http|#|mailto)[^)\s]+)\)', self.readme):
+            path = (m[0] or m[1]).split("#")[0]
+            if path and not path.startswith("http"):
+                self.assertTrue((ROOT / path).exists(), f"README links to missing file: {path}")
+
+    def test_toc_anchors_resolve(self):
+        import re
+        ids = set(re.findall(r'<a id="([^"]+)"', self.readme))
+        for a in re.findall(r"\]\(#([a-z0-9-]+)\)", self.readme):
+            self.assertIn(a, ids, f"table of contents points to #{a} which has no anchor")
+
+    def test_tool_and_workflow_counts_match_readme(self):
+        tools = [p for p in (ROOT / "tools").glob("*.py") if p.name != "__init__.py"]
+        flows = [p for p in (ROOT / "workflows").glob("*.py") if not p.name.startswith("_") and p.name != "__init__.py"]
+        self.assertIn(f"{len(tools)} tools", self.readme)
+        self.assertIn(f"{len(flows)} workflows", self.readme)
+        self.assertEqual(len(tools), 40)
+        self.assertEqual(len(flows), 10)
+
+    def test_every_tool_appears_in_the_readme_table_and_art(self):
+        art = (ROOT / "docs" / "images" / "build_art.py").read_text()
+        for p in (ROOT / "tools").glob("*.py"):
+            if p.name == "__init__.py":
+                continue
+            self.assertIn(f"tools/{p.name}", self.readme, f"{p.name} missing from README tool table")
+            self.assertIn(f'"{p.stem}"', art, f"{p.stem} missing from the tool map artwork")
+
+    def test_version_is_consistent(self):
+        v = (ROOT / "VERSION").read_text().strip()
+        self.assertIn(f"<sub>{v}</sub>", self.readme)
+        self.assertTrue((ROOT / "CHANGELOG.md").read_text().startswith(f"# Changelog\n\n## {v} "))
+
+    def test_no_third_party_attribution_leak(self):
+        for p in list(ROOT.rglob("*.md")) + list(ROOT.rglob("*.py")):
+            if ".git" in p.parts or p.name == "test_tools.py":
+                continue
+            self.assertNotIn("danikkk", p.read_text(encoding="utf-8", errors="ignore"), p)
 
 
 class NoNetworkTests(unittest.TestCase):
@@ -592,10 +845,34 @@ class WorkflowSmokeTests(unittest.TestCase):
 
     def test_agent_protocol_audit(self):
         import agent_protocol_audit
-        self.assertEqual(agent_protocol_audit.main([self.ex("agent-messages.sample.log"), "--key", "demo"]), 1)
-        good = agent_msg.make("ASK", "q1", "a", "b", "-", "hello", "demo")
-        pathlib.Path("ok.log").write_text(good + "\n")
-        self.assertEqual(agent_protocol_audit.main(["ok.log", "--key", "demo"]), 0)
+        key = "demo-key-for-examples"
+        sample = self.ex("agent-messages.sample.log")
+        self.assertEqual(agent_protocol_audit.main([sample, "--key", key, "--max-age", "0"]), 1)
+        good = agent_msg.make("ASK", "q1", "a", "b", "-", "hello", key)
+        pathlib.Path("ok.log").write_text("\n" + good + "\n")
+        self.assertEqual(agent_protocol_audit.main(["ok.log", "--key", key]), 0)
+        # a replayed line inside one log is rejected
+        pathlib.Path("rep.log").write_text(good + "\n" + good + "\n")
+        self.assertEqual(agent_protocol_audit.main(["rep.log", "--key", key]), 1)
+        # empty log is reported as no traffic; missing file and missing key are exit 2
+        pathlib.Path("empty.log").write_text("")
+        self.assertEqual(agent_protocol_audit.main(["empty.log", "--key", key]), 0)
+        self.assertEqual(agent_protocol_audit.main(["missing.log", "--key", key]), 2)
+        import os
+        env = os.environ.pop("AGENT_MSG_KEY", None)
+        try:
+            self.assertEqual(agent_protocol_audit.main(["ok.log"]), 2)
+        finally:
+            if env is not None:
+                os.environ["AGENT_MSG_KEY"] = env
+
+    def test_compression_decision_edge_cases(self):
+        import compression_decision
+        pathlib.Path("s.md").write_text("has a \u00a7 in it " * 5)
+        self.assertEqual(compression_decision.main(["s.md", "--in-price", "1", "--out-price", "5"]), 2)
+        self.assertEqual(compression_decision.main(["nope.md", "--in-price", "1", "--out-price", "5"]), 2)
+        pathlib.Path("g2.md").write_text("Please note that you should check /srv/customers/eu-west/invoices/archive. " * 10)
+        self.assertEqual(compression_decision.main(["g2.md", "--requests", "10", "--in-price", "1", "--out-price", "5", "--legend-cached"]), 0)
 
     def test_context_diet(self):
         import context_diet

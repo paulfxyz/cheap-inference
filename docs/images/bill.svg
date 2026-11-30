@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 270" role="img" aria-labelledby="t d">
+<title id="t">Where a typical bill goes</title><desc id="d">A stacked bar of illustrative cost shares; only the last slice answers the question.</desc>
+<style>.g{transform-origin:left;animation:g 4s ease-out infinite}@keyframes g{0%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace} .s{font-family:Georgia,'Times New Roman',serif} @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D1814"/><stop offset="1" stop-color="#34251c"/></linearGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DA552F"/><stop offset="1" stop-color="#F2B134"/></linearGradient></defs>
+<rect width="1200" height="270" rx="22" fill="url(#bg)"/>
+<text x="40" y="52" class="s" font-size="28" font-weight="700" fill="#F4EDE4">Where a typical bill goes</text>
+<text x="40" y="80" class="m" font-size="14" fill="#8C8077">illustrative proportions, not a measurement. Measure yours with tools/usage_report.py.</text>
+<g class="g" style="animation-delay:0.00s"><rect x="40" y="110" width="332" height="64" rx="10" fill="#8C8077"/></g>
+<text x="52" y="150" class="s" font-size="26" font-weight="700" fill="#1D1814">30</text>
+<text x="46" y="204" text-anchor="start" class="m" font-size="13" fill="#F4EDE4" fill-opacity="0.8">always-loaded guide</text>
+<g class="g" style="animation-delay:0.15s"><rect x="376" y="110" width="265" height="64" rx="10" fill="#b9a99a"/></g>
+<text x="388" y="150" class="s" font-size="26" font-weight="700" fill="#1D1814">24</text>
+<text x="382" y="204" text-anchor="start" class="m" font-size="13" fill="#F4EDE4" fill-opacity="0.8">files re-read</text>
+<g class="g" style="animation-delay:0.30s"><rect x="645" y="110" width="175" height="64" rx="10" fill="#d9c9b8"/></g>
+<text x="657" y="150" class="s" font-size="26" font-weight="700" fill="#1D1814">16</text>
+<text x="651" y="204" text-anchor="start" class="m" font-size="13" fill="#F4EDE4" fill-opacity="0.8">model used as checker</text>
+<g class="g" style="animation-delay:0.45s"><rect x="824" y="110" width="198" height="64" rx="10" fill="#F4EDE4"/></g>
+<text x="836" y="150" class="s" font-size="26" font-weight="700" fill="#1D1814">18</text>
+<text x="830" y="204" text-anchor="start" class="m" font-size="13" fill="#F4EDE4" fill-opacity="0.8">premium model for easy work</text>
+<g class="g" style="animation-delay:0.60s"><rect x="1026" y="110" width="130" height="64" rx="10" fill="#DA552F"/></g>
+<text x="1038" y="150" class="s" font-size="26" font-weight="700" fill="#1D1814">12</text>
+<text x="1150" y="204" text-anchor="end" class="m" font-size="13" fill="#DA552F" fill-opacity="1">the part that answers you</text>
+<text x="40" y="244" class="m" font-size="14" fill="#F4EDE4" fill-opacity=".85">Cut the first four. Keep the last.</text>
+</svg>

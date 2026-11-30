@@ -27,8 +27,8 @@ decode(encode(x)) == x always holds (tested).
 WORKED EXAMPLE
 --------------
     $ python tools/codebook.py notes.md --requests 100
-    candidates: 1   chars saved per request: 111   legend: 45 chars
-    net tokens saved over 100 request(s): ~1,650 (pays; legend paid every request)
+    candidates: 1   chars saved per request: 111   legend: 49 chars
+    net tokens saved over 100 request(s): ~1,550 (pays; legend paid every request)
     legend:
     §a = /srv/customers/eu-west/invoices/archive
 
@@ -56,40 +56,48 @@ def _alias(n: int) -> str:
     return PREFIX + s
 
 
-def find_candidates(text: str, min_len: int = 12, min_count: int = 3, ratio: float = 4.0) -> list[tuple[str, int, float]]:
-    """Return (string, count, net_tokens_per_request) for strings worth aliasing, best first.
+def find_candidates(text: str, min_len: int = 12, min_count: int = 3, ratio: float = 4.0) -> list[tuple[str, str, int, float]]:
+    """Return [(string, alias, count, net_tokens)] for strings worth aliasing, best first.
 
-    net = occurrences * (len(orig) - len(alias)) / ratio  -  legend_line_length / ratio
+    Aliases are handed out ONCE, in final order (biggest gross saving first), so the alias
+    length used in the maths is the alias length actually written. A string is kept only if
+        net = (count * (len(string) - len(alias)) - legend_line) / ratio  > 0
+    where the legend line is "<alias> = <string>\n".
     """
-    counts = collections.Counter(w for w in WORD.findall(text) if len(w) >= min_len)
+    counts = collections.Counter(w for w in WORD.findall(text) if len(w) >= min_len and c_ok(w))
+    ranked = sorted(((w, c) for w, c in counts.items() if c >= min_count), key=lambda t: -(t[1] * len(t[0])))
     out = []
-    for i, (w, c) in enumerate(counts.most_common()):
-        if c < min_count:
-            continue
+    for w, c in ranked:
         alias = _alias(len(out))
-        legend = len(alias) + len(w) + 4              # "§a = <string>\n"
-        net = (c * (len(w) - len(alias)) - legend) / ratio
+        net = (c * (len(w) - len(alias)) - (len(alias) + len(w) + 4)) / ratio
         if net > 0:
-            out.append((w, c, net))
-    return sorted(out, key=lambda t: -t[2])
+            out.append((w, alias, c, net))
+    return out
+
+
+def c_ok(word: str) -> bool:
+    """A word must not itself look like an alias (it cannot contain the prefix by construction)."""
+    return PREFIX not in word
 
 
 def encode(text: str, min_len: int = 12, min_count: int = 3) -> tuple[str, dict[str, str]]:
-    """Replace repeated words by aliases. Returns (encoded_text, {alias: original})."""
+    """Replace repeated words by aliases in ONE pass. Returns (encoded_text, {alias: original}).
+
+    One pass over the ORIGINAL text (not repeated rescans) means an alias can never be
+    re-replaced by a later rule, even with a tiny min_len.
+    """
     if PREFIX in text:
         raise ValueError(f"text already contains {PREFIX!r}; refusing to encode (decode would be ambiguous)")
-    book: dict[str, str] = {}
-    for orig, _, _ in find_candidates(text, min_len, min_count):
-        alias = _alias(len(book))
-        book[alias] = orig
-        # whole-word replacement: the neighbours must not be word characters
-        text = re.sub(rf"(?<![\w./:\\@-]){re.escape(orig)}(?![\w./:\\@-])", alias, text)
-    return text, book
+    cands = find_candidates(text, min_len, min_count)
+    to_alias = {w: alias for w, alias, _, _ in cands}
+    book = {alias: w for w, alias, _, _ in cands}
+    enc = WORD.sub(lambda m: to_alias.get(m.group(0), m.group(0)), text)
+    return enc, book
 
 
 def decode(text: str, book: dict[str, str]) -> str:
     """Exact inverse of encode(). Greedy alias match is safe because aliases are letters only
-    and the encoder only replaced whole words (so a letter can never follow an alias)."""
+    and the encoder replaced whole WORD matches (so a letter can never directly follow an alias)."""
     return re.sub(PREFIX + r"[a-z]+", lambda m: book.get(m.group(0), m.group(0)), text)
 
 
@@ -101,7 +109,7 @@ def analyse(text: str, requests: int = 1, legend_cached: bool = False) -> dict:
     """Net saving in estimated tokens over `requests`, counting the legend honestly."""
     enc, book = encode(text)
     saved_chars = len(text) - len(enc)
-    legend_chars = len(legend_text(book)) + (1 if book else 0)
+    legend_chars = len(legend_text(book)) + (len("\n---\n") if book else 0)   # what --write also adds
     per_request_net = (saved_chars - legend_chars) / 4
     legend_paid = 1 if legend_cached else requests
     total = (saved_chars / 4) * requests - (legend_chars / 4) * legend_paid

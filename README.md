@@ -1,50 +1,89 @@
 <div align="center">
 
-<img src="docs/images/hero-animated.svg" width="100%" alt="cheap-inference: tokens fall into a funnel and a small cheap prompt comes out">
+<img src="docs/images/hero.svg" width="100%" alt="cheap-inference: wasted tokens fall into a five-stage funnel and only a small, cheap prompt comes out">
 
 <br>
 
-# cheap-inference <sub>2.2.0</sub>
+# cheap-inference <sub>2.2.1</sub>
 
 ### Pay for the tokens that change the answer.
 
-A tested, zero-dependency Python toolkit (40 tools, 10 workflows) and an 18-chapter field guide, reviewed by four frontier models, for cutting what you spend on language models. Load less. Redo less. Check with code. Route cheap first. Fan out with summaries.
+A tested, zero-dependency Python toolkit (40 tools, 10 workflows) and an 18-chapter field guide for cutting what you spend on language models, audited by frontier models. Load less. Redo less. Check with code. Route cheap first. Fan out with summaries.
 
 <br>
 
-<a href="https://github.com/paulfxyz/cheap-inference/actions/workflows/ci.yml"><img src="docs/images/badges/tests.svg" alt="112 tests, run in CI"></a>
+<a href="https://github.com/paulfxyz/cheap-inference/actions/workflows/ci.yml"><img src="docs/images/badges/tests.svg" alt="151 tests, run in CI"></a>
 <a href="LICENSE"><img src="docs/images/badges/licence.svg" alt="Licence: MIT"></a>
-<img src="docs/images/badges/version.svg" alt="Version 2.2.0">
+<img src="docs/images/badges/version.svg" alt="Version 2.2.1">
 <img src="docs/images/badges/python.svg" alt="Python 3.10+">
 <img src="docs/images/badges/dependencies.svg" alt="Dependencies: 0">
 <img src="docs/images/badges/tokens.svg" alt="Tokens spent on checks: 0">
+<br>
 <img src="docs/images/badges/tools.svg" alt="40 tools">
+<img src="docs/images/badges/workflows.svg" alt="10 workflows">
+<img src="docs/images/badges/chapters.svg" alt="18 chapters">
 <img src="docs/images/badges/prompts.svg" alt="62 prompts">
 <img src="docs/images/badges/tips.svg" alt="174 tips">
-<a href="https://github.com/paulfxyz/cheap-inference/releases/tag/v2.2.0"><img src="docs/images/badges/release.svg" alt="Release v2.2.0"></a>
+<img src="docs/images/badges/audited.svg" alt="Audited by frontier models">
+<br>
+<a href="https://github.com/paulfxyz/cheap-inference/releases/tag/v2.2.1"><img src="docs/images/badges/release.svg" alt="Release v2.2.1"></a>
 <a href="https://github.com/paulfxyz/cheap-inference/stargazers"><img src="docs/images/badges/star.svg" alt="Star on GitHub"></a>
 
 <br><br>
 
-[**Quick start**](#quick-start) &nbsp;·&nbsp; [**The five levers**](#the-five-levers) &nbsp;·&nbsp; [**Tools**](#the-tools) &nbsp;·&nbsp; [**Field guide**](#the-field-guide) &nbsp;·&nbsp; [**Prompts**](docs/11-prompt-library.md) &nbsp;·&nbsp; [**174 tips**](docs/12-tips-and-tweaks.md) &nbsp;·&nbsp; [**Workflows**](docs/17-workflows.md) &nbsp;·&nbsp; [**Compact notation**](docs/18-compact-notation.md) &nbsp;·&nbsp; [**Review**](docs/15-multi-model-review.md) &nbsp;·&nbsp; [**Receipts**](docs/14-claims-and-receipts.md)
+<img src="docs/images/levers.svg" width="86%" alt="Five levers: load less, redo less, check with code, route cheap, fan out">
 
 </div>
 
 <br>
 
-## The short version
+<div align="center">
+
+## Table of contents
+
+</div>
+
+| | Section | What you get |
+| :-: | --- | --- |
+| 01 | [The short version](#the-short-version) | Why most of the bill is not your question |
+| 02 | [Bold claims, with receipts](#bold-claims-with-receipts) | Nine claims, each with the command that checks it |
+| 03 | [Quick start](#quick-start) | Eight commands, sixty seconds |
+| 04 | [How it works](#how-it-works-a-five-minute-walkthrough) | One imaginary week, measured |
+| 05 | [The five levers](#the-five-levers) | The method: load less, redo less, check, route, fan out |
+| 06 | [The tools](#the-tools) | Forty tools in six jobs, plus a symptom-to-tool finder |
+| 07 | [Workflows](#workflows) | Ten routines and two GitHub Actions |
+| 08 | [Reviewed by frontier models](#reviewed-by-frontier-models) | What the audits found and what we changed |
+| 09 | [Can cryptic agent language cut the bill?](#can-cryptic-agent-language-cut-the-bill) | The researched answer, with sources |
+| 10 | [The field guide](#the-field-guide) | Eighteen chapters, 62 prompts, 174 tips |
+| 11 | [Pick your starting point](#pick-your-starting-point) | Ten minutes, one hour, one week |
+| 12 | [Social kit](#social-kit) | Copy, video and icons to announce your own work |
+| 13 | [Learning path](#learning-path) | Read the repo like a course, with a glossary |
+| 14 | [What is in this repo](#what-is-in-this-repo) | The tree |
+| 15 | [Honest limits](#honest-limits) | What we do not claim |
+| 16 | [FAQ](#faq) | The questions people ask first |
+| 17 | [Contributing](#contributing) | Falsify a claim, add a tool |
+
+<br>
+
+<h2 align="center"><a id="the-short-version"></a><img src="docs/images/banners/short.svg" width="100%" alt="The short version"></h2>
 
 Most of what you pay a model for is not your question. It is the guide loaded in every session, the knowledge base opened for a question that never needed it, the 500 files re-read because nothing remembered they were done, the review pass a script could have done for free, and the premium model used to rename a file.
 
 This repository attacks that waste with habits, templates and small Python tools. **None of the checks needs a model to run.** Every tool is a single, heavily commented file you can read in ten minutes.
 
+<div align="center">
+<img src="docs/images/bill.svg" width="94%" alt="A stacked bar of illustrative cost shares: four slices are overhead and one slice answers your question">
+</div>
+
 > **One line to remember:** *if code can do it, never pay a model to do it.*
 
-<br>
+<h2 align="center"><a id="bold-claims-with-receipts"></a><img src="docs/images/banners/claims.svg" width="100%" alt="Bold claims, with receipts"></h2>
 
-## Bold claims, with receipts
+Every claim has a command that checks it. Run them. If one fails for you, open an issue. Full list in [chapter 14](docs/14-claims-and-receipts.md).
 
-Every claim below has a command that checks it. Run them. If one fails for you, open an issue. Full list in [chapter 14](docs/14-claims-and-receipts.md).
+<div align="center">
+<img src="docs/images/receipts.svg" width="100%" alt="Six receipt slips, each pairing a claim with the command that checks it">
+</div>
 
 <table>
 <tr>
@@ -59,7 +98,7 @@ The 40 tools never call a model or the network, so every check is free. Repairin
 <td width="33%" valign="top">
 
 ### 1 false quote, caught
-A planted lie passes a model reviewer more often than you would think. A 10-rule script catches it in milliseconds.
+A model reviewer can read straight past a planted lie. A 10-rule script checks every quoted word against its source in milliseconds.
 
 <sub>Receipt: `kb.py --root examples/broken-kb lint`</sub>
 
@@ -99,15 +138,43 @@ Python standard library only. Clone, run, read. Nothing to install, nothing to t
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### Cryptic is not cheaper
+Base64, hex and percent-escapes cost several times more tokens than plain text. Compact and readable wins.
+
+<sub>Receipt: `python tools/codec_cost.py docs/01-why-context-costs.md`</sub>
+
+</td>
+<td valign="top">
+
+### Net, not gross
+Trimming 300 input tokens can lose money if the answer grows by 100. The tool prints the break-even.
+
+<sub>Receipt: `python tools/compress_roi.py --saved-input 300 --output-delta 40 --in-price 1 --out-price 5`</sub>
+
+</td>
+<td valign="top">
+
+### Audited, then fixed
+Two rounds of frontier-model review found real bugs. Findings, fixes and declined items are public.
+
+<sub>Receipt: [`docs/reviews/`](docs/reviews/) and chapter 15.</sub>
+
+</td>
+</tr>
 </table>
 
 <div align="center">
 <img src="docs/images/lint-animated.svg" width="88%" alt="Animated: a linter sweeps a page and flags a quote that is not in the source, spending zero tokens">
 </div>
 
-<br>
+<h2 align="center"><a id="quick-start"></a><img src="docs/images/banners/quickstart.svg" width="100%" alt="Quick start"></h2>
 
-## Quick start
+<div align="center">
+<img src="docs/images/terminal.svg" width="94%" alt="A terminal running a prompt lint, a net-cost check and the test suite">
+</div>
 
 ```bash
 git clone https://github.com/paulfxyz/cheap-inference.git
@@ -120,7 +187,7 @@ python tools/kb.py --root examples/broken-kb lint                  # a lie, caug
 python tools/router.py "deep research on every competitor"         # which rung of the ladder?
 python tools/cache_sim.py                                          # why prompt order is a discount
 python tools/session_budget.py --turns 60 --per-turn 700           # when to start a fresh session
-python -m unittest discover -s tests -v                            # 30 tests
+python -m unittest discover -s tests -v                            # 151 tests
 ```
 
 <details>
@@ -139,9 +206,7 @@ lint: 7 problem(s) in 2 pages
 
 </details>
 
-<br>
-
-## How it works: a five-minute walkthrough
+<h2 align="center"><a id="how-it-works-a-five-minute-walkthrough"></a><img src="docs/images/banners/walkthrough.svg" width="100%" alt="How it works: a five-minute walkthrough"></h2>
 
 Follow one imaginary week to see how the pieces fit. Every number below comes from a tool you can run.
 
@@ -157,9 +222,7 @@ Follow one imaginary week to see how the pieces fit. Every number below comes fr
 
 The loop is always the same: **measure, trim, check, route, review.** The tools are small on purpose so you can read each one and adapt it.
 
-<br>
-
-## The five levers
+<h2 align="center"><a id="the-five-levers"></a><img src="docs/images/banners/levers.svg" width="100%" alt="The five levers"></h2>
 
 ```mermaid
 flowchart LR
@@ -216,11 +279,13 @@ Rung 0 is an inline answer. Rung 5 is a premium model. The rule: **climb one run
 
 Forty documents in the main thread are paid for on every later turn. Forty workers returning three lines each are not.
 
-<br>
-
-## The tools
+<h2 align="center"><a id="the-tools"></a><img src="docs/images/banners/tools.svg" width="100%" alt="The tools"></h2>
 
 Forty single-file tools in [`tools/`](tools/). Standard library only. Every function documented. Every tool has tests. The first 13 are the foundation; the 21 marked new in 2.1.0 come from a [four-model review](docs/15-multi-model-review.md) ([chapter 16](docs/16-advanced-techniques.md)); the 6 marked 2.2.0 come from the [compact-notation research](docs/18-compact-notation.md).
+
+<div align="center">
+<img src="docs/images/toolmap.svg" width="100%" alt="The forty tools grouped by job: measure, shrink, skip, route and gate, cache and sessions, knowledge and agents">
+</div>
 
 | Tool | What it does for you | Tokens |
 | --- | --- | :-: |
@@ -266,6 +331,22 @@ Forty single-file tools in [`tools/`](tools/). Standard library only. Every func
 | [`agent_msg.py`](tools/agent_msg.py) | **New in 2.2.0.** Fixed verbs, signed one-line messages between agents, readable by humans | 0 |
 
 <br>
+
+### Symptom to tool
+
+| If your problem is... | Start with | Then |
+| --- | --- | --- |
+| "I do not know where the money goes" | `usage_report.py`, `output_audit.py` | `waste_finder.py`, workflow `weekly_audit` |
+| "Every request is heavy before I type anything" | `budget.py`, `schema_diet.py` | workflow `context_diet` |
+| "My long sessions get expensive" | `session_budget.py`, `history_trim.py` | workflow `session_hygiene` |
+| "I process thousands of similar items" | `prefilter.py`, `batch_pack.py` | `repair_plan.py`, workflow `bulk_job_planner` |
+| "A cheaper model might be good enough" | `eval_gate.py`, `cascade.py` | workflow `safe_downgrade` |
+| "Caching never seems to hit" | `cache_sim.py`, `cache_breakeven.py` | `wave_plan.py`, workflow `cache_decision` |
+| "I only need a passage from a long document" | `chunker.py`, `topk.py` | workflow `long_doc_qa` |
+| "Model edits rewrite whole files" | `edit_guard.py` | prompt P43 |
+| "Should I compress this prompt?" | `compress_roi.py`, `codec_cost.py` | workflow `compression_decision` |
+| "My agents talk to each other" | `agent_msg.py`, `opacity_audit.py` | workflow `agent_protocol_audit` |
+| "Is a wiki worth building for us?" | `wiki_roi.py` | `kb.py`, chapters 3 and 5 |
 
 <details>
 <summary><strong>Tool-by-tool, with real output</strong></summary>
@@ -329,9 +410,13 @@ Every tool file opens with a plain-language explanation of why it exists, a work
 
 </details>
 
-## Workflows
+<h2 align="center"><a id="workflows"></a><img src="docs/images/banners/workflows.svg" width="100%" alt="Workflows"></h2>
 
 Ten routines in [`workflows/`](workflows/) chain the tools for real situations. Each prints a Markdown report and calls no model. Details in [chapter 17](docs/17-workflows.md).
+
+<div align="center">
+<img src="docs/images/workflows.svg" width="100%" alt="Ten workflow cards, each listing the tools it chains">
+</div>
 
 | Workflow | Use it when | Command |
 | --- | --- | --- |
@@ -348,15 +433,33 @@ Ten routines in [`workflows/`](workflows/) chain the tools for real situations. 
 
 Two GitHub Actions ship with them: `cost-gate.yml` blocks pull requests that bloat always-loaded files or break the knowledge base, and `weekly-audit.yml` runs the audit every Monday.
 
-## Reviewed by four frontier models
+<h2 align="center"><a id="reviewed-by-frontier-models"></a><img src="docs/images/banners/review.svg" width="100%" alt="Reviewed by frontier models"></h2>
 
-Version 2.1.0 started with an audit. The whole 2.0.0 repository was sent through OpenRouter to Claude Fable 5.2, Gemini 4 Neon and GPT 6.2 Astra, with Grok 4.7 as a fourth opinion. They returned 61 findings and 39 technique ideas. We verified each, fixed what held up, and declined what did not. The biggest corrections: prompt-cache writes can cost more than plain input, the old "50 to 100 sources" wiki threshold was arbitrary, the quote check proves a string exists and not that a claim is supported, and `chars / 4` under-counts code. Method, consensus table and every raw answer: [chapter 15](docs/15-multi-model-review.md) and [`docs/reviews/`](docs/reviews/).
+<div align="center">
+<img src="docs/images/review.svg" width="94%" alt="Four then three frontier models feed a verification step that produces fixes">
+</div>
 
-## Can cryptic agent language cut the bill?
+Two audits, both through OpenRouter, both public.
+
+**2.1.0.** The whole 2.0.0 repository went to Claude Fable 5.2, Gemini 4 Neon and GPT 6.2 Astra, with Grok 4.7 as a fourth opinion. They returned 61 findings and 39 technique ideas. We verified each, fixed what held up, and declined what did not.
+
+**2.2.1.** The 2.2.0 additions went back for an adversarial pass: GPT 6.2 Astra, Gemini 4 Neon and Grok 4.7 returned 14 findings each plus bypass payloads. They converged on the same weak spots: agent messages were only checked when written, not when read; there was no replay protection; the clipped-prose tool rewrote code blocks and could flip a rule; two savings were counted twice. All fixed, each with a test that fails on the old behaviour. Claude Fable 5.2 was asked too and never returned a usable answer; chapter 15 says exactly what happened.
+
+Earlier corrections, still true: The biggest corrections: prompt-cache writes can cost more than plain input, the old "50 to 100 sources" wiki threshold was arbitrary, the quote check proves a string exists and not that a claim is supported, and `chars / 4` under-counts code. Method, consensus table and every raw answer: [chapter 15](docs/15-multi-model-review.md) and [`docs/reviews/`](docs/reviews/).
+
+<h2 align="center"><a id="can-cryptic-agent-language-cut-the-bill"></a><img src="docs/images/banners/compact.svg" width="100%" alt="Can cryptic agent language cut the bill?"></h2>
+
+<div align="center">
+<img src="docs/images/compact-bars.svg" width="94%" alt="Bars comparing estimated token cost of encodings with plain text: base64 and hex cost several times more">
+</div>
 
 Version 2.2.0 researched whether writing context in a cryptic, code-like shorthand, like the agent messages in the 2026 OpenAI and Hugging Face incident, makes inference cheaper. The short answer: the shorthand there was forced by a character-limited channel, and encodings such as base64 cost more tokens, not fewer. What does work is compact but readable output formats, a fixed verb list with short IDs, aliases with a published legend, and signed, logged messages. Evidence, numbers and sources: [chapter 18](docs/18-compact-notation.md).
 
-## The field guide
+<h2 align="center"><a id="the-field-guide"></a><img src="docs/images/banners/guide.svg" width="100%" alt="The field guide"></h2>
+
+<div align="center">
+<img src="docs/images/shelf.svg" width="100%" alt="Eighteen book spines, one per chapter">
+</div>
 
 | # | Chapter | You will learn |
 | :-: | --- | --- |
@@ -379,9 +482,7 @@ Version 2.2.0 researched whether writing context in a cryptic, code-like shortha
 | 17 | [Workflows](docs/17-workflows.md) | Ten chained routines and two GitHub Actions |
 | 18 | [Compact notation](docs/18-compact-notation.md) | What cryptic agent language can and cannot save, with sources and a readable signed protocol |
 
-<br>
-
-## Pick your starting point
+<h2 align="center"><a id="pick-your-starting-point"></a><img src="docs/images/banners/start.svg" width="100%" alt="Pick your starting point"></h2>
 
 <table>
 <tr>
@@ -416,11 +517,9 @@ Start at [chapter 1](docs/01-why-context-costs.md), end at [chapter 9](docs/09-f
 </tr>
 </table>
 
-<br>
+<h2 align="center"><a id="social-kit"></a><img src="docs/images/banners/social.svg" width="100%" alt="Social kit"></h2>
 
-## Social kit
-
-Everything used to announce 2.0.0 (not re-rendered for 2.1.0), in [`social-kit/`](social-kit/): copy for [X](social-kit/x-thread.md), [LinkedIn](social-kit/linkedin.md) and [Product Hunt](social-kit/producthunt/producthunt.md), plus a cover video, gallery images and five animated icons. Reuse it for your own posts about the repo.
+Everything used to announce 2.0.0 (not re-rendered since), in [`social-kit/`](social-kit/): copy for [X](social-kit/x-thread.md), [LinkedIn](social-kit/linkedin.md) and [Product Hunt](social-kit/producthunt/producthunt.md), plus a cover video, gallery images and five animated icons. Reuse it for your own posts about the repo.
 
 <div align="center">
 
@@ -449,9 +548,7 @@ Everything used to announce 2.0.0 (not re-rendered for 2.1.0), in [`social-kit/`
 | [`svg/`](social-kit/svg/) | Four animated SVG illustrations |
 | [`gen.py`](social-kit/gen.py) | Regenerates icons, video and gallery from code (needs Pillow and ffmpeg) |
 
-<br>
-
-## Learning path
+<h2 align="center"><a id="learning-path"></a><img src="docs/images/banners/learn.svg" width="100%" alt="Learning path"></h2>
 
 | If you have | Do this |
 | --- | --- |
@@ -480,26 +577,22 @@ Everything used to announce 2.0.0 (not re-rendered for 2.1.0), in [`social-kit/`
 | **Prompt caching** | A provider reusing an identical prompt prefix instead of recomputing it. |
 | **Fan-out** | Splitting work across parallel workers that return short summaries. |
 
-<br>
-
-## What is in this repo
+<h2 align="center"><a id="what-is-in-this-repo"></a><img src="docs/images/banners/repo.svg" width="100%" alt="What is in this repo"></h2>
 
 ```
 cheap-inference/
 ├── README.md, CHANGELOG.md, VERSION
 ├── docs/            18 chapters (+ docs/reviews: raw model audits) + animated and static SVG illustrations (docs/images/)
 ├── tools/           40 stdlib-only Python tools
-├── workflows/       10 chained routines
+├── workflows/       10 chained routines (docs/images/build_art.py regenerates all artwork)
 ├── social-kit/      announcement copy, cover video, gallery, animated icons
 ├── templates/       AGENTS.md, hot.md, ingest skill, post-edit and session-start hooks
 ├── examples/        sample-kb (clean), broken-kb (every error), budget, price, log and lane samples
-├── tests/           112 unit and smoke tests
+├── tests/           151 unit and smoke tests
 └── .github/         CI on Python 3.10 and 3.12, cost gate, weekly audit
 ```
 
-<br>
-
-## Honest limits
+<h2 align="center"><a id="honest-limits"></a><img src="docs/images/banners/limits.svg" width="100%" alt="Honest limits"></h2>
 
 - Token counts are estimates (per-kind ratios, characters / 4 for prose). Use your provider's counter, or calibrate with `token_calibrate.py`.
 - No real prices are shipped. `examples/prices.example.json` holds placeholders; fill in your own.
@@ -507,7 +600,7 @@ cheap-inference/
 - Whether a wiki pays off depends on your numbers: compute it with `wiki_roi.py`. Chapter 9 lists where else this breaks.
 - We do not promise a percentage saving. Measure yours with `usage_report.py` before and after.
 
-## FAQ
+<h2 align="center"><a id="faq"></a><img src="docs/images/banners/faq.svg" width="100%" alt="FAQ"></h2>
 
 <details>
 <summary><strong>Does this work with any model or agent tool?</strong></summary>
@@ -533,7 +626,7 @@ Retrieval rediscovers knowledge on every question. A maintained wiki pays for sy
 From your providers' current pricing pages. They change often, so none are hard-coded here.
 </details>
 
-## Contributing
+<h2 align="center"><a id="contributing"></a><img src="docs/images/banners/contribute.svg" width="100%" alt="Contributing"></h2>
 
 Standard library only, commented generously, tested, and never inventing numbers. See [CONTRIBUTING.md](CONTRIBUTING.md). If a receipt fails on your data, open an issue with the command and its output.
 

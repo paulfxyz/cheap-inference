@@ -24,17 +24,19 @@ growth you can tolerate before the input saving is gone.
 WORKED EXAMPLE
 --------------
     $ python tools/compress_roi.py --saved-input 300 --output-delta 40 --in-price 1 --out-price 5 --requests 1000
-    input saving   : 300 tok x 1.0 = 300.0 per 1M-units/request
-    output change  : +40 tok x 5.0 = +200.0
-    net per request: 100.0 (saves)   over 1000 requests: 100,000.0 (price units/1M tokens)
+    input saving   : 300 tok -> 0.000300
+    output change  : +40 tok -> +0.000200
+    net per request: 0.000100 (saves)   over 1000 requests: 0.100000
     break-even     : output may grow by at most 60 tokens before this loses money
 
-Prices are per 1,000,000 tokens, in whatever currency unit you like. None are shipped here.
-Exit codes: 0 saves or neutral, 1 LOSES money (so scripts can gate on it).
+Prices are per 1,000,000 tokens in whatever currency you use; every printed amount is in that
+same currency (price x tokens / 1,000,000). None are shipped here.
+Exit codes: 0 saves or neutral, 1 LOSES money (so scripts can gate on it), 2 invalid input.
 """
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 
 
@@ -67,13 +69,22 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.mode == "output" and a.saved_input:
         print("note: in output mode --saved-input is normally 0", file=sys.stderr)
+    nums = [a.saved_input, a.output_delta, a.in_price, a.out_price, a.cached_share] + ([a.cache_price] if a.cache_price is not None else [])
+    if not all(math.isfinite(x) for x in nums) or min(a.in_price, a.out_price) < 0 or not 0 <= a.cached_share <= 1 \
+            or a.requests < 1 or (a.cache_price is not None and a.cache_price < 0):
+        print("compress_roi: prices must be finite and >= 0, --cached-share in [0, 1], --requests >= 1", file=sys.stderr)
+        return 2
     r = net(a.saved_input, a.output_delta, a.in_price, a.out_price, a.cached_share, a.cache_price)
-    print(f"input saving   : {a.saved_input:g} tok -> {r['gain']:.1f}")
-    print(f"output change  : {a.output_delta:+g} tok -> {r['cost']:+.1f}")
+    M = 1_000_000                                   # prices are per million tokens
+    print(f"input saving   : {a.saved_input:g} tok -> {r['gain'] / M:.6f}")
+    print(f"output change  : {a.output_delta:+g} tok -> {r['cost'] / M:+.6f}")
     verdict = "saves" if r["net"] > 0 else ("neutral" if r["net"] == 0 else "LOSES")
-    print(f"net per request: {r['net']:.1f} ({verdict})   over {a.requests} requests: {r['net'] * a.requests:,.1f} (price units x tokens / 1M)")
+    print(f"net per request: {r['net'] / M:.6f} ({verdict})   over {a.requests} requests: {r['net'] * a.requests / M:.6f}")
     if a.saved_input:
-        print(f"break-even     : output may grow by at most {r['break_even_output_growth']:.0f} tokens before this loses money")
+        be = r["break_even_output_growth"]
+        # floor, never round up: rounding 1.6 up to 2 would advertise a growth that already loses money
+        print("break-even     : output is free, so no growth limit" if be == float("inf")
+              else f"break-even     : output may grow by at most {math.floor(be)} tokens before this loses money")
     return 1 if r["net"] < 0 else 0
 
 
